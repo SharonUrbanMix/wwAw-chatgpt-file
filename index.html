@@ -373,7 +373,7 @@ const boroughs = [[[[-74.05051,40.56642],[-74.0503,40.56642],[-74.05013,40.56641
 const $ = id => document.getElementById(id);
 const entranceArrow='<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="#e34234" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
 const arrow = '<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="currentColor" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
-$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span>';
+$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const center = [-74.00515,40.71845];
 const districts = [
@@ -479,6 +479,8 @@ const derive={date:'2027-01-15',title:'Dérive · Jan 15',line:[[-74.005049, 40.
 derive.stops=derive.stops.map((at,i)=>({at,ids:[["d-d-d-d"], ["almine-rech"], ["anat-ebgi"], ["nino-mier-gallery"], ["ppow-gallery", "matthew-brown"], ["harkawik"], ["nyc-marian-goodman-385broadway"], ["grimm"]][i]}));
 let tribecaIds=null;
 const isInView=g=>g&&(state.mode==='city'||(tribecaIds||=new Set(districtGalleries('Tribeca').map(x=>x.id))).has(g.id));
+let eventIds=new Set();
+const baseGalleries=()=>state.tab==='events'?galleries.filter(isInView):galleryResults();
 function galleryResults() {
   return galleries.filter(g=>isInView(g)&&hasQuery(g.name,g.address,g.neighborhood,g.borough,...g.shows.flatMap(e=>[e.artist,e.title]))&&
     (state.galleryFilter==='all'||(state.galleryFilter==='3d'&&g.tour)||(state.galleryFilter==='open'&&openAt(g))));
@@ -682,7 +684,10 @@ function positionPins() {
 }
 function repaintMap() {
   renderDerive();
-  activeIds=new Set((state.tab==='galleries'?galleryResults():eventResults().map(e=>byId.get(e.gallery))).filter(Boolean).map(g=>g.id));
+  const le=document.querySelector('.legend-event');if(le)le.hidden=state.tab!=='events';
+  const eventGalleries=state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)).filter(Boolean):[];
+  eventIds=new Set(eventGalleries.map(g=>g.id));
+  activeIds=new Set([...baseGalleries(),...eventGalleries].map(g=>g.id));
   if(state.selected) activeIds.add(state.selected.id);
   drawAtlas();
   if(!ready) { drawFallback(); return; }
@@ -690,10 +695,10 @@ function repaintMap() {
   for(const [id,group] of byBuilding) {
     const active=group.filter(g=>activeIds.has(g.id));
     if(!active.length) continue;
-    const tour=active.some(g=>g.tour), selected=active.includes(state.selected);
+    const tour=active.some(g=>g.tour), selected=active.includes(state.selected), event=active.some(g=>eventIds.has(g.id));
     const ref=active[0].matches.find(m=>m.building.id===id);
-    highlights.push({...ref.building,properties:{...ref.building.properties,tour,selected}});
-    if(tour) glow.push(point(ref.roof));
+    highlights.push({...ref.building,properties:{...ref.building.properties,tour,selected,event}});
+    if(tour||event) glow.push(point(ref.roof,{event}));
   }
   map.getSource('highlights').setData(geo(highlights));
   map.getSource('glow').setData(geo(glow));
@@ -725,16 +730,17 @@ const meters = ([lng,lat]) => [(lng+73.969)*84370,(40.754-lat)*111130];
 const pathFrom = (coords,close=false) => 'M'+coords.map(p=>p.map(n=>Math.round(n)).join(' ')).join('L')+(close?'Z':'');
 const roadPaths = [0,1].map(weight=>cityRoads.filter(r=>r[0]===weight).map(r=>pathFrom(r[1])).join(''));
 const coastPath = boroughs.flatMap(poly=>poly.map(ring=>pathFrom(ring.map(meters),true))).join('');
-const patches = artDistricts.map(([name,rx,ry,dx,dy])=>{
-  const location=districtsByName.get(name).slice(1), [x,y]=meters(location);
-  const silhouette=[[-1,-.38],[-.6,-.91],[.22,-1],[.86,-.59],[1,.13],[.65,.73],[-.14,1],[-.87,.56]];
-  const vertices=silhouette.map(([a,b])=>[x+a*rx+b*ry*.32,y+b*ry-a*rx*.22]);
+// District outlines: NYC Neighborhood Tabulation Areas, cut along Canal St, Lafayette St, 30th St and 7th Ave where NTAs merge districts
+const districtShapes={"Tribeca":[[[-2283,4196],[-2612,3998],[-2845,4401],[-2988,4535],[-3147,4434],[-3712,4114],[-3665,3882],[-3715,3874],[-3652,3416],[-2945,3712],[-2599,3934],[-2256,4132],[-2283,4196]]],"SoHo":[[[-3576,2863],[-3516,2765],[-2853,2848],[-2414,3133],[-2236,3212],[-2599,3934],[-2945,3712],[-3652,3416],[-3576,2863]]],"Chelsea":[[[-2371,754],[-2149,878],[-2588,1716],[-3349,1292],[-3389,1286],[-3422,967],[-3380,690],[-3455,562],[-3269,-1],[-2217,476],[-2371,754]]],"Chinatown":[[[-1251,3614],[-1356,3879],[-1498,3823],[-1634,4172],[-1789,4370],[-1988,4401],[-1933,4942],[-2386,5030],[-2548,5117],[-2914,4734],[-3133,4672],[-2845,4401],[-2612,3998],[-2283,4196],[-2178,3949],[-1992,3318],[-1251,3614]]],"Lower East Side":[[[-1933,4942],[-1988,4401],[-1789,4370],[-1634,4172],[-1498,3823],[-1356,3879],[-1251,3614],[-762,2729],[-222,3041],[-347,3760],[-498,4318],[-627,4677],[-781,4833],[-1033,4908],[-1617,4983],[-1657,4899],[-1933,4942]]],"Harlem":[[[2084,-5823],[1929,-5544],[2059,-5471],[1668,-4765],[789,-5241],[907,-5458],[913,-5735],[1184,-6231],[1301,-6166],[1426,-6385],[1701,-6820],[1934,-7476],[2011,-7433],[2200,-7698],[2510,-8258],[2561,-8418],[2435,-8488],[2599,-8810],[2915,-9111],[2854,-8766],[2917,-8118],[2967,-7279],[2947,-7094],[2529,-6319],[2800,-6168],[2569,-5750],[2297,-5901],[2084,-5823]]],"Upper East Side":[[[1097,-753],[862,-476],[-339,-1143],[1115,-3770],[1659,-3467],[987,-2255],[1097,-2194],[1097,-753]],[[701,310],[1097,-304],[1097,12],[935,209],[701,310]]],"DUMBO":[[[-1850,5915],[-2198,5652],[-2177,5634],[-2184,5579],[-2174,5561],[-1951,5479],[-1218,5373],[-1169,5380],[-1223,6079],[-1858,5995],[-1850,5915]]],"Williamsburg":[[[916,3288],[1200,3504],[1464,3390],[1548,3588],[1681,3495],[1737,3949],[1838,3937],[1506,4218],[1309,4437],[1656,4437],[1716,4919],[1529,4943],[1583,5392],[1442,5293],[936,5064],[890,5194],[483,5141],[51,5241],[-25,5212],[-80,4966],[13,4530],[203,4003],[388,3745],[661,3192],[916,3288]]],"Greenpoint":[[[3110,2871],[2686,3279],[1838,3937],[1737,3949],[1681,3495],[1548,3588],[1464,3390],[1200,3504],[916,3288],[892,3177],[623,3126],[651,2649],[618,2502],[565,2320],[583,2165],[775,1880],[1018,1679],[1330,1667],[1570,1746],[2245,2063],[2350,2205],[2468,2548],[2705,2765],[3110,2871]]],"Bushwick":[[[5442,7523],[5336,7778],[5584,7963],[5600,8149],[5480,8309],[2567,6128],[2113,6198],[2076,5953],[2284,5920],[2411,5880],[2360,5485],[2216,5503],[2127,4789],[2389,4671],[2885,4514],[3096,5139],[3974,4956],[4825,5618],[4733,5738],[4920,5884],[4825,6007],[5462,6478],[5332,6653],[5703,6935],[5469,7269],[5442,7523]]],"Long Island City":[[[2295,2004],[1441,1612],[1282,1575],[973,1606],[698,1768],[554,1591],[628,1333],[864,1005],[831,888],[971,628],[1175,484],[1223,308],[1283,222],[2169,222],[2720,538],[2967,265],[3122,226],[3122,2111],[2359,2111],[2295,2004]]]};
+const patches = artDistricts.map(([name,,,dx,dy])=>{
+  const location=districtsByName.get(name).slice(1);
+  const rings=districtShapes[name];
+  const all=rings.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const inside=p=>p[0]>=box[0]&&p[0]<=box[2]&&p[1]>=box[1]&&p[1]<=box[3]&&rings.some(r=>inRing(p,r));
   const contains=new Set();
-  for(const [,bx,by] of cityBuildingRows){
-    if(Math.abs(bx-x)>rx+ry*.32||Math.abs(by-y)>ry+rx*.22)continue;
-    if(inRing([bx,by],vertices))contains.add(bx+' '+by);
-  }
-  return {name,location,rx,ry,dx,dy,contains,vertices,path:pathFrom(vertices,true)};
+  for(const [,bx,by] of cityBuildingRows) if(inside([bx,by]))contains.add(bx+' '+by);
+  return {name,location,dx,dy,rings,box,inside,contains,rx:(box[2]-box[0])/2,ry:(box[3]-box[1])/2,path:rings.map(r=>pathFrom(r,true)).join('')};
 });
 function svgNode(tag,attrs={},txt='') {
   const el=document.createElementNS(svgNS,tag);
@@ -744,7 +750,7 @@ function svgNode(tag,attrs={},txt='') {
 }
 function previewDistrict(name) {
   const patch=patches.find(p=>p.name===name);
-  const [x,y]=meters(patch.location), r=Math.max(patch.rx,patch.ry)*1.36;
+  const x=(patch.box[0]+patch.box[2])/2,y=(patch.box[1]+patch.box[3])/2,r=Math.max(patch.rx,patch.ry)*1.15+60;
   const paths=cityRoads.filter(([,line])=>line.some(([a,b])=>Math.abs(a-x)<r&&Math.abs(b-y)<r)).map(([,line])=>pathFrom(line)).join('');
   return '<svg class="district-preview" aria-hidden="true" viewBox="'+[x-r,y-r,r*2,r*2].join(' ')+'"><defs><clipPath id="detail-district-clip"><path d="'+patch.path+'"/></clipPath></defs><path d="'+patch.path+'" fill="#c7d1ff"/><path d="'+paths+'" clip-path="url(#detail-district-clip)" stroke="white" stroke-width="17" fill="none"/>'+
     districtGalleries(name).map(g=>{const [gx,gy]=meters(g.coord);return '<circle cx="'+Math.round(gx)+'" cy="'+Math.round(gy)+'" r="'+Math.round(r*.034)+'" fill="#0a2bff" stroke="white" stroke-width="'+Math.round(r*.011)+'"/>';}).join('')+'</svg>';
@@ -758,7 +764,7 @@ function districtGalleries(name) {
     const n=(g.neighborhood||'').toLowerCase();
     if(n===key)return true;
     if(districtKeys.has(n))return false;
-    return !!g.coord&&inRing(meters(g.coord),patch.vertices);
+    return !!g.coord&&patch.inside(meters(g.coord));
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 function chooseDistrict(name) {
@@ -865,6 +871,7 @@ function drawAtlas() {
   for(const [weight,strokeWidth] of [[0,.65],[1,1.15]]) {
     world.append(svgNode('path',{d:roadPaths[weight],fill:'none',stroke:'#fff','stroke-width':strokeWidth,'vector-effect':'non-scaling-stroke','clip-path':'url(#district-ink-clip)'}));
   }
+  world.append(svgNode('path',{d:patchData,fill:'none',stroke:'#f7f3eb','stroke-width':4.5,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
   for(const patch of visible) {
     const hitArea=svgNode('path',{d:patch.path,fill:'transparent',cursor:'pointer'});
     hitArea.addEventListener('click',()=>chooseDistrict(patch.name));
@@ -898,7 +905,7 @@ function drawAtlas() {
     label.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseDistrict(name);atlas.querySelector('[aria-pressed="true"]')?.focus();}});
     sheet.append(label);
   }
-  const pins=state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)):galleryResults();
+  const pins=[...baseGalleries(),...(state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)):[])];
   const inDistrict=new Set(state.district?districtGalleries(state.district[0]):[]);
   for(const g of new Set([...pins,state.selected])){
     if(!g?.coord)continue;
@@ -908,6 +915,7 @@ function drawAtlas() {
     const dot=svgNode('circle',{cx:x,cy:y,r:selected?6:(state.query||state.directory||inDistrict.has(g)?4:3),fill:selected?'#ff604d':'#0a2bff',stroke:'#ffffff','stroke-width':selected?1.5:1,'aria-label':g.name,cursor:'pointer'});
     dot.append(svgNode('title',{},g.name));
     dot.addEventListener('click',()=>selectGallery(g,false));
+    if(eventIds.has(g.id))sheet.append(svgNode('circle',{cx:x,cy:y,r:(selected?6:4)+3.5,fill:'none',stroke:'#e34234','stroke-width':2,'pointer-events':'none'}));
     sheet.append(dot);
   }
   atlas.replaceChildren(sheet);
@@ -1113,10 +1121,10 @@ function installLayers() {
   const add=(id,type,source,paint)=>map.addLayer({id,type,source,paint});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.24,position:[1.5,210,38]});
   add('building-plan','fill','footprints',{'fill-color':'#eeeeee','fill-opacity':.86,'fill-outline-color':'#c9c9c9'});
-  add('ground-glow','circle','glow',{'circle-color':'#002fa7','circle-radius':['interpolate',['linear'],['zoom'],14,10,19,38,22,70],'circle-blur':1,'circle-opacity':.28,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
+  add('ground-glow','circle','glow',{'circle-color':['case',['get','event'],'#e34234','#002fa7'],'circle-radius':['interpolate',['linear'],['zoom'],14,10,19,38,22,70],'circle-blur':1,'circle-opacity':.28,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
   add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':'#e8e8e8','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
   add('gallery-plan','fill','highlights',{'fill-color':galleryColor,'fill-opacity':1});
-  add('gallery-border','line','highlights',{'line-color':['case',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','selected'],2.5,1]});
+  add('gallery-border','line','highlights',{'line-color':['case',['get','event'],'#e34234',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','event'],2.5,['get','selected'],2.5,1]});
   add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.15],'fill-extrusion-vertical-gradient':true});
   map.addSource('derive',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:derive.line},properties:{}}});
   map.addLayer({id:'derive-casing',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],14,5,18,13],'line-opacity':.9}});
