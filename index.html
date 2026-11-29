@@ -399,6 +399,31 @@ body.sel-tour .acc-line .closed{color:#e34234}
 .acc-links{display:flex;justify-content:space-between;margin:10px 0 0!important;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
 .acc-links a{color:var(--ink)!important;font-weight:600;text-decoration:none}
 .acc-links .acc-join{color:var(--acc)!important;border-bottom:1px dashed var(--acc)}
+/* ticket v3 */
+.item.acc-open{background:#fff!important;border:1px solid var(--ink)!important;border-bottom:0!important;padding:12px 14px 10px!important}
+body.sel-tour .item.acc-open,body.sel-tour .acc{border-color:var(--acc)!important}
+.item.acc-open strong{font:800 21px/1 var(--display)!important;letter-spacing:.03em;text-transform:uppercase}
+.item.acc-open small{margin-top:4px}
+.acc{background:#fff!important;border:1px solid var(--ink)!important;border-top:0!important;padding:0!important;margin:0 0 12px}
+.tk-img{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#ddd}
+.tk-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tk-img:hover img{transform:scale(1.04)}
+.tk-cta{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);padding:5px 9px 5px 10px;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 8px #0002}
+.tk-cta b{font:800 13px var(--display);color:var(--acc);letter-spacing:.06em}
+.tk-cta i{font-style:normal;color:var(--acc)}
+.tk-img:hover .tk-cta{background:var(--acc);color:#fff}.tk-img:hover .tk-cta b,.tk-img:hover .tk-cta i{color:#fff}
+.tk-body{padding:12px 14px 4px}
+.tk-k{margin:0 0 3px;font:700 9.5px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.tk-artist{margin:0;font:600 14px/1.25 system-ui}
+.tk-title{margin:1px 0 0;font:italic 16px/1.25 Georgia,serif}
+.tk-dates{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.tk-ev{margin:0 0 8px;font:700 12px system-ui;color:var(--acc)}
+.tk-status{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;margin:11px 0 0;font:600 12px system-ui}
+.tk-status i{width:7px;height:7px;border-radius:50%;background:#b9b9b9}.tk-status i.on{background:#1a9a4a}
+.tk-status span{font-weight:400;color:var(--muted)}
+.tk-links{display:flex;justify-content:space-between;margin:10px 0 0;padding:9px 14px 11px;border-top:1px solid var(--line);font:600 12px system-ui}
+.tk-links a{color:var(--ink);text-decoration:none}.tk-links a:hover{text-decoration:underline}
+.tk-links .tk-join{color:var(--acc)}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -704,17 +729,31 @@ function renderWallLabel(g,ev){
   wl.classList.toggle('tour',!!g.tour);
   wl.hidden=false;
 }
+function shortHours(g){
+  if(!g.hours.length)return '';
+  const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ab=d=>d.slice(0,3);
+  const t=x=>{if(!x)return '';const [h,m]=x.split(':').map(Number);const hh=h%12||12;return hh+(m?':'+String(m).padStart(2,'0'):'');};
+  const groups=new Map();
+  for(const h of g.hours){const k=t(h.opens||h.open)+'–'+t(h.closes||h.close);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(order.indexOf(h.day));}
+  return [...groups].map(([k,ds])=>{ds.sort((a,b)=>a-b);const runs=[];for(const d of ds){const r=runs[runs.length-1];if(r&&d===r[1]+1)r[1]=d;else runs.push([d,d]);}
+    return runs.map(([a,b])=>a===b?ab(order[a]):ab(order[a])+'–'+ab(order[b])).join(', ')+' '+k;}).join(' · ');
+}
 function accordion(g,ev){
   const status=openAt(g),today=getWhen().date,still=tourStills[g.id];
   const show=g.shows.find(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
-  const days=g.hours.length?hoursText(g.hours).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
+  const hrs=shortHours(g);
+  let artist='',title='';
+  if(show){const m=show.title.split(/:\s+/);if(m.length>1){artist=m[0];title=m.slice(1).join(': ');}else{artist=show.artist||'';title=show.title;}}
   return '<div class="acc" id="accPanel">'+
-    (g.tour?'<a class="acc-tour" href="'+esc(g.tour)+'" target="_blank" rel="noopener">'+(still?'<img src="'+esc(still)+'" alt="">':'')+'<span>Step inside in 3D ↗</span></a>':'')+
-    (ev?'<p class="acc-ev">'+esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type)+'</p>':'')+
-    (show?'<p class="acc-show">'+esc(show.title)+'</p><p class="acc-meta">Through '+niceDay.format(asDate(show.end))+'</p>':'')+
-    '<p class="acc-meta"><b class="'+(status?'open':'closed')+'">'+(status===null?'Hours unconfirmed':status?'Open now':'Closed')+'</b>'+(days?' · '+esc(days):'')+'</p>'+
-    '<p class="acc-links">'+(g.website?'<a href="'+esc(g.website)+'" target="_blank" rel="noopener">Website</a>':'<span></span>')+'<a class="acc-join" href="mailto:sharon@urbanmix.tech?subject='+encodeURIComponent('Join the wwAw network: '+g.name)+'" title="Members get a wwAw mark on the map, their openings in the night walks, a desk QR card for visitors, and priority for a 3D tour of their show.">Join the network</a></p></div>';
+    (g.tour?'<a class="tk-img" href="'+esc(g.tour)+'" target="_blank" rel="noopener" aria-label="Step inside '+esc(g.name)+' in 3D">'+(still?'<img src="'+esc(still)+'" alt="">':'<span class="tk-ph"></span>')+'<span class="tk-cta">Step inside <b>3D</b> <i>↗</i></span></a>':'')+
+    '<div class="tk-body">'+
+    (ev?'<p class="tk-ev">'+esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type)+'</p>':'')+
+    (show?'<p class="tk-k">On view</p>'+(artist?'<p class="tk-artist">'+esc(artist)+'</p>':'')+'<p class="tk-title">'+esc(title)+'</p><p class="tk-dates">'+shortDay(show.start)+' – '+shortDay(show.end)+'</p>':'')+
+    '<p class="tk-status"><i class="'+(status?'on':'off')+'"></i>'+(status===null?'Hours unconfirmed':status?'Open now':'Closed now')+(hrs?'<span>'+esc(hrs)+'</span>':'')+'</p>'+
+    '</div><p class="tk-links">'+(g.website?'<a href="'+esc(g.website)+'" target="_blank" rel="noopener">Website ↗</a>':'<span></span>')+'<a class="tk-join" href="mailto:sharon@urbanmix.tech?subject='+encodeURIComponent('Join the wwAw network: '+g.name)+'" title="Members get a wwAw mark on the map, their openings in the night walks, a desk QR card for visitors, and priority for a 3D tour of their show.">Join the network</a></p></div>';
 }
+const shortDayFmt=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+const shortDay=d=>shortDayFmt.format(asDate(d));
 function renderList() {
   const showDirectory=state.mode!=='city'||state.directory||Boolean(state.query.trim());
   $('galleriesTab').parentElement.hidden=!showDirectory;
