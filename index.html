@@ -258,6 +258,15 @@ body[data-view="city"] .derive-panel{display:none}
 .legend .lg-gallery{background:#8597f5;border-color:#6f82d9}
 .legend .lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0a2bff;border:1.5px solid #fff;box-shadow:0 0 0 .5px #0a2bff;margin:0 3px 0 -4px;vertical-align:-1px}
 .legend .lg-dot.tour{width:11px;height:11px;box-shadow:0 0 0 1.5px #0a2bff}
+.focus-entrance{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.fe-label{background:#171719;color:#fff;padding:7px 12px 8px;text-align:center;white-space:nowrap;box-shadow:0 4px 14px #0003}
+.fe-label b{display:block;font:800 19px/1.05 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.fe-label span{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff8a75;margin-top:3px}
+.fe-line{width:2px;height:54px;background:#e34234}
+.fe-arrow{width:46px;height:21px;transform:rotate(62deg);margin:-6px 0 2px 10px;filter:drop-shadow(0 1px 1px #0005)}
+.fe-ring{width:18px;height:8px;border-radius:50%;background:#e34234;box-shadow:0 0 0 0 #e3423488;animation:fe-pulse 1.6s infinite;margin-bottom:-4px}
+@keyframes fe-pulse{0%{box-shadow:0 0 0 0 #e34234aa}100%{box-shadow:0 0 0 16px #e3423400}}
+.derive-stop.dim{opacity:.45}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -642,6 +651,23 @@ function refreshPins() {
     const altitude=state.mode==='top'?0:mark.building.properties.height;
     pins.push({el,lngLat:mark.roof,altitude,offset:y});
   }
+  const focus=state.selected?.match?state.selected:null;
+  if(focus){
+    const g=focus,ev=state.tab==='events'?events.find(e=>e.gallery===g.id&&e.date===state.night):null;
+    const el=document.createElement('div');
+    el.className='focus-entrance';
+    el.innerHTML='<div class="fe-label"><b>'+esc(g.name)+'</b><span>'+(ev?esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type):'Entrance')+(g.tour?' · 3D tour':'')+'</span></div><div class="fe-line"></div>'+entranceArrow.replace('<svg','<svg class="fe-arrow"')+'<div class="fe-ring"></div>';
+    container.appendChild(el);
+    pins.push({el,lngLat:g.match.edge.point,altitude:0,offset:0});
+    const onWalk=(state.walk?.stops||[]).some(st=>st.ids.includes(g.id));
+    if(state.deriveOn!==false&&onWalk)(state.walk.stops).forEach((stop,i)=>{
+      const b=document.createElement('button');b.className='derive-stop'+(stop.ids.includes(g.id)?'':' dim');b.textContent=i+1;
+      b.addEventListener('click',()=>selectGallery(byId.get(stop.ids[0]),false));container.appendChild(b);
+      pins.push({el:b,lngLat:stop.at,altitude:0,offset:0,anchor:'center'});
+    });
+    map.triggerRepaint();
+    return;
+  }
   const marked=new Set();
   for(const g of [...galleries.filter(x=>x.tour&&activeIds.has(x.id)),state.selected]) {
     if(!g?.match||marked.has(g.id)) continue;
@@ -738,6 +764,7 @@ function repaintMap() {
   const eventGalleries=state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)).filter(Boolean):[];
   eventIds=new Set(eventGalleries.map(g=>g.id));
   activeIds=new Set([...baseGalleries(),...eventGalleries].map(g=>g.id));
+  if(state.selected&&state.mode!=='city'){activeIds=new Set([state.selected.id]);eventIds=new Set([...eventIds].filter(id=>id===state.selected.id));}
   if(state.selected) activeIds.add(state.selected.id);
   drawAtlas();
   if(!ready) { drawFallback(); return; }
@@ -761,7 +788,8 @@ function repaintMap() {
     map.setLayoutProperty(id,'visibility',show?'visible':'none');
   }
   map.getSource('derive').setData({type:'Feature',geometry:{type:'LineString',coordinates:(state.walk?.line?.length>1?state.walk.line:[[0,0],[0,0]])},properties:{}});
-  for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&state.deriveOn!==false&&state.walk?.line?.length>1?'visible':'none');
+  const focusOff=state.selected&&!(state.walk?.stops||[]).some(st=>st.ids.includes(state.selected.id));
+  for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&!focusOff&&state.deriveOn!==false&&state.walk?.line?.length>1?'visible':'none');
   refreshPins();
 }
 const svgNS='http://www.w3.org/2000/svg';
