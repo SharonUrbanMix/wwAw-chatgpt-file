@@ -248,6 +248,16 @@ body[data-view="city"] .derive-panel{display:none}
 .tour-preview:hover .tour-cta{background:#002fa7}
 .walk-item{border-left:4px solid #e34234!important}
 .walk-item strong{color:#e34234}
+.g-dot{position:absolute;top:0;left:0;width:9px;height:9px;padding:0;border-radius:50%;background:#0a2bff;border:1.5px solid #fff;box-shadow:0 0 0 .5px #0a2bff55;cursor:pointer;pointer-events:auto}
+.g-dot.tour{width:15px;height:15px;border:2.5px solid #fff;box-shadow:0 0 0 2px #0a2bff,0 0 10px #0a2bff}
+.g-dot.event{box-shadow:0 0 0 2px #e34234}
+.g-dot.tour.event{box-shadow:0 0 0 2px #0a2bff,0 0 0 4px #e34234}
+.g-dot.sel{background:#ff604d}
+.g-dot:hover{transform:scale(1.35)}
+.legend .lg-district{background:#c7d1ff;border-color:#c7d1ff}
+.legend .lg-gallery{background:#8597f5;border-color:#6f82d9}
+.legend .lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0a2bff;border:1.5px solid #fff;box-shadow:0 0 0 .5px #0a2bff;margin:0 3px 0 -4px;vertical-align:-1px}
+.legend .lg-dot.tour{width:11px;height:11px;box-shadow:0 0 0 1.5px #0a2bff}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -294,7 +304,7 @@ body[data-view="city"] .derive-panel{display:none}
 <div class="control modes" id="modes" aria-label="Map view"><button data-mode="top" aria-pressed="false">Top</button><button data-mode="three" aria-pressed="true" class="active">3D</button></div>
 <div class="control mapbuttons"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="north" aria-label="Reset north and center">↑</button></div>
 <div class="control walk" id="walk" hidden><button data-walk="w" aria-label="Walk forward">↑</button><button data-walk="a" aria-label="Walk left">←</button><button data-walk="s" aria-label="Walk backward">↓</button><button data-walk="d" aria-label="Walk right">→</button></div>
-<div class="legend"><span><i></i> Gallery</span><span id="legendTour"></span></div>
+<div class="legend"><span><i class="lg-district"></i> Tribeca</span><span><i class="lg-gallery"></i><b class="lg-dot"></b> Gallery</span><span id="legendTour"></span></div>
 <details class="derive-panel" id="derivePanel"><summary><span class="derive-swatch"></span><span id="walkTitle">Dérive · Jan 15</span> <small id="walkSub">Opening night walk</small></summary><div id="walkNights" class="walk-nights" hidden></div><ol id="deriveStops"></ol><button type="button" id="deriveToggle" class="derive-toggle">Hide route</button></details>
 <article class="card" id="card" aria-label="Selected gallery" hidden></article>
 <div class="notice" id="notice" role="status" hidden></div>
@@ -387,7 +397,7 @@ const boroughs = [[[[-74.05051,40.56642],[-74.0503,40.56642],[-74.05013,40.56641
 const $ = id => document.getElementById(id);
 const entranceArrow='<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="#e34234" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
 const arrow = '<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="currentColor" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
-$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
+$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i><b class="lg-dot tour"></b> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const center = [-74.00515,40.71845];
 const districts = [
@@ -643,6 +653,20 @@ function refreshPins() {
     container.appendChild(el);
     pins.push({el,lngLat:g.match.edge.point,altitude:0,offset:0,anchor:'tip'});
   }
+  const dotted=new Set();
+  for(const g of galleries) {
+    if(!activeIds.has(g.id)||!g.match||dotted.has(g.match.building.id)) continue;
+    dotted.add(g.match.building.id);
+    const group=byBuilding.get(g.match.building.id)?.filter(x=>activeIds.has(x.id))||[g];
+    const tour=group.some(x=>x.tour), event=group.some(x=>eventIds.has(x.id)), sel=group.includes(state.selected);
+    const el=document.createElement('button');
+    el.className='g-dot'+(tour?' tour':'')+(event?' event':'')+(sel?' sel':'');
+    el.title=group.map(x=>x.name).join(' · ');
+    el.setAttribute('aria-label',el.title);
+    el.addEventListener('click',()=>{const i=group.indexOf(state.selected);selectGallery(group[(i+1)%group.length],false);});
+    container.appendChild(el);
+    pins.push({el,lngLat:g.match.roof,altitude:g.match.building.properties.height+1,offset:0,anchor:'center'});
+  }
   if(state.deriveOn!==false) (state.walk?.stops||[]).forEach((stop,i)=>{
     const el=document.createElement('button');
     el.className='derive-stop';el.textContent=i+1;
@@ -671,10 +695,12 @@ function refreshPins() {
   map.triggerRepaint();
 }
 let wireBuildings=[],wireSvg=null;
+let pinMatrix=null;
 function screenPoint(lngLat,altitude=0) {
-  const t=map.transform,m=t.modelViewProjectionMatrix,ws=t.worldSize;
-  const mc=maplibregl.MercatorCoordinate.fromLngLat(lngLat,0);
-  const x=mc.x*ws,y=mc.y*ws,z=altitude*t.pixelsPerMeter;
+  const mc=maplibregl.MercatorCoordinate.fromLngLat(lngLat,altitude);
+  let m,x,y,z;
+  if(pinMatrix){m=pinMatrix;x=mc.x;y=mc.y;z=mc.z;}
+  else{const t=map.transform,ws=t.worldSize;m=t.modelViewProjectionMatrix;x=mc.x*ws;y=mc.y*ws;z=0;}
   const w=m[3]*x+m[7]*y+m[11]*z+m[15];
   if(w<=0) return null;
   return [((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)*mapNode.clientWidth/2,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*mapNode.clientHeight/2];
@@ -726,7 +752,7 @@ function repaintMap() {
   }
   map.getSource('highlights').setData(geo(highlights));
   /* hide the grey building under each highlighted gallery so only one clean blue volume is drawn (no flicker) */
-  const hid=highlights.map(f=>f.properties.bid);
+  const hid=highlights.map(f=>f.properties.bid).concat(state.selected&&state.mode==='three'?state.occluders||[]:[]);
   for(const L of ['building-plan','building-3d']) map.setFilter(L,['!',['in',['get','bid'],['literal',hid]]]);
   map.getSource('glow').setData(geo(glow));
   const city=state.mode==='city',top=state.mode==='top';
@@ -1113,6 +1139,31 @@ function setMode(mode,{reset=false,keepDistrict=false}={}) {
   }
   update();
 }
+/* best view of a gallery: stand across the street, face the entrance, clear the buildings in between */
+let buildingShapes=null;
+function entranceView(g){
+  const e=g.match.edge.point,c=g.match.roof,E=meters(e),C=meters(c);
+  let dx=C[0]-E[0],dy=C[1]-E[1],len=Math.hypot(dx,dy);
+  if(len<1){dx=0;dy=-1;len=1;}
+  const ux=dx/len,uy=dy/len;
+  // meters() has y pointing south, so flip for the compass bearing
+  const bearing=Math.atan2(ux,-uy)*180/Math.PI;
+  buildingShapes||=buildings.map(f=>{const rings=f.geometry.coordinates.map(poly=>poly[0].map(meters));const all=rings.flat();
+    return {bid:f.properties.bid,rings,box:[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]};});
+  const own=new Set([g.match.building.id,...(byBuilding.get(g.match.building.id)||[]).flatMap(x=>(x.matches||[]).map(m=>m.building.id))]);
+  // sight corridor from the entrance back toward the camera
+  const near=6,far=230,w0=16,grow=.42,px=-uy,py=ux;
+  const at=(a,l)=>[E[0]-ux*a+px*l,E[1]-uy*a+py*l];
+  const corridor=[at(near,-w0),at(far,-(w0+far*grow)),at(far,w0+far*grow),at(near,w0)];
+  const samples=[];for(let a=near;a<=far;a+=12)for(const f of [-1,-.5,0,.5,1])samples.push(at(a,f*(w0+a*grow)));
+  const cx=corridor.map(p=>p[0]),cy=corridor.map(p=>p[1]),cb=[Math.min(...cx),Math.min(...cy),Math.max(...cx),Math.max(...cy)];
+  const occluders=[];
+  for(const b of buildingShapes){
+    if(own.has(b.bid)||b.box[2]<cb[0]||b.box[0]>cb[2]||b.box[3]<cb[1]||b.box[1]>cb[3])continue;
+    if(b.rings.some(r=>r.some(p=>inRing(p,corridor)))||samples.some(p=>b.rings.some(r=>inRing(p,r))))occluders.push(b.bid);
+  }
+  return {bearing,occluders,center:[e[0]+(c[0]-e[0])*.35,e[1]+(c[1]-e[1])*.35]};
+}
 function selectGallery(g,street) {
   if(!g) return;
   state.selected=g;
@@ -1125,8 +1176,9 @@ function selectGallery(g,street) {
   if(state.mode==='street') state.mode='three';
   if(!g.match) announce('This gallery has no matched building in the 3D model.');
   else if(map) {
-    const top=state.mode==='top';
-    setCamera({center:g.match.roof,zoom:Math.max(17.3,Math.min(18.2,map.getZoom())),pitch:top?0:Math.max(48,map.getPitch()),bearing:top?0:map.getBearing(),elevation:0},1100);
+    const v=entranceView(g);
+    state.occluders=state.mode==='top'?[]:v.occluders;
+    map.easeTo({center:v.center,zoom:state.mode==='top'?18.1:17.85,pitch:state.mode==='top'?0:58,bearing:v.bearing,offset:[innerWidth>710?-170:0,innerWidth>710?40:-60],duration:1300});
   } else fallbackBounds=[...g.match.roof,800];
   modeButtons();
   update();
@@ -1141,22 +1193,26 @@ function walk(direction) {
   streetView(190);
 }
 function installLayers() {
+  const tribeca=patches.find(p=>p.name==='Tribeca');
+  for(const f of buildings){const ring=f.geometry.coordinates[0][0],c=ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]);f.properties.inside=tribeca.inside(meters(c));}
+  map.addSource('district',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'MultiPolygon',coordinates:tribeca.rings.map(r=>[r.map(toLngLat)])}}});
+  map.addLayer({id:'district-fill',type:'fill',source:'district',paint:{'fill-color':'#c7d1ff','fill-opacity':['interpolate',['linear'],['zoom'],14,.95,19,.8]}},'road_motorway_link_casing');
   map.addSource('footprints',{type:'geojson',data:geo(buildings),attribution:'NYC Open Data'});
   map.addSource('highlights',{type:'geojson',data:geo([])});
   map.addSource('glow',{type:'geojson',data:geo([])});
-  const galleryColor=['case',['get','tour'],'#0a2bff',['get','selected'],'#8ea0ff','#c7d1ff'];
+  const galleryColor=['case',['get','tour'],'#0a2bff',['get','selected'],'#5d74f0','#8597f5'];
   const add=(id,type,source,paint)=>map.addLayer({id,type,source,paint});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.24,position:[1.5,210,38]});
-  add('building-plan','fill','footprints',{'fill-color':'#eeeeee','fill-opacity':.86,'fill-outline-color':'#c9c9c9'});
+  add('building-plan','fill','footprints',{'fill-color':['case',['get','inside'],'#dde3fd','#eeeeee'],'fill-opacity':.92,'fill-outline-color':['case',['get','inside'],'#a9b5ee','#c9c9c9']});
   add('ground-glow','circle','glow',{'circle-color':['case',['get','event'],'#e34234','#002fa7'],'circle-radius':['interpolate',['linear'],['zoom'],14,10,19,38,22,70],'circle-blur':1,'circle-opacity':.28,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
-  add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':'#e8e8e8','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
+  add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':['case',['get','inside'],'#d6ddfb','#e8e8e8'],'fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
   add('gallery-plan','fill','highlights',{'fill-color':galleryColor,'fill-opacity':1});
   add('gallery-border','line','highlights',{'line-color':['case',['get','event'],'#e34234',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','event'],2.5,['get','selected'],2.5,1]});
   add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.15],'fill-extrusion-vertical-gradient':true});
   map.addSource('derive',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:derive.line},properties:{}}});
   map.addLayer({id:'derive-casing',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],14,5,18,13],'line-opacity':.9}});
   map.addLayer({id:'derive-line',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#e34234','line-width':['interpolate',['linear'],['zoom'],14,3,18,8],'line-dasharray':[1.6,1.1]}});
-  map.addLayer({id:'project-roof-anchors',type:'custom',renderingMode:'2d',render(){positionPins();}});
+  map.addLayer({id:'project-roof-anchors',type:'custom',renderingMode:'2d',render(_gl,args){pinMatrix=args?.defaultProjectionData?.mainMatrix||null;positionPins();}});
   map.on('click',e=>{
     if(state.mode==='city')return;
     const layers=state.mode==='top'?['gallery-plan']:['gallery-3d'];
