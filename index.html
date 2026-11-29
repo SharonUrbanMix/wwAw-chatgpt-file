@@ -1176,7 +1176,7 @@ function setMode(mode,{reset=false,keepDistrict=false}={}) {
 /* Entrance = point of the footprint that faces the street named in the address (OSM names from the base map),
    nearest to the address point. Falls back to the nearest street in the NYC street grid. */
 const entranceCache=new Map();
-const normStreet=t=>(t||'').toLowerCase().replace(/[.,']/g,'').replace(/\bst\b/g,'street').replace(/\bave?\b/g,'avenue').replace(/\bpl\b/g,'place').replace(/\bw\b/g,'west').replace(/\be\b/g,'east').replace(/\s+/g,' ').trim();
+const normStreet=t=>(t||'').toLowerCase().replace(/[.,']/g,'').replace(/^st /,'saint ').replace(/\bst\b/g,'street').replace(/\bn\b/g,'north').replace(/\bs\b/g,'south').replace(/\bave?\b/g,'avenue').replace(/\bpl\b/g,'place').replace(/\bw\b/g,'west').replace(/\be\b/g,'east').replace(/\s+/g,' ').trim();
 function addressStreet(g){const first=(g.address||'').split(',')[0].replace(/\(.*?\)/g,'').trim();return normStreet(first.replace(/^[\d\-–]+[a-z]?\s+/i,''));}
 function namedStreetSegments(g){
   if(!map)return [];
