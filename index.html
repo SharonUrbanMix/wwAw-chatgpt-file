@@ -270,6 +270,20 @@ body[data-view="city"] .derive-panel{display:none}
 .fe-ring{width:18px;height:8px;border-radius:50%;background:#e34234;box-shadow:0 0 0 0 #e3423488;animation:fe-pulse 1.6s infinite;margin-bottom:-4px}
 @keyframes fe-pulse{0%{box-shadow:0 0 0 0 #e34234aa}100%{box-shadow:0 0 0 16px #e3423400}}
 .derive-stop.dim{opacity:.45}
+.sound-btn{display:inline-flex;align-items:center;gap:7px}
+.sb-icon{width:16px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3.2a4 4 0 010 5.6M12.4 1a7 7 0 010 10' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3.2a4 4 0 010 5.6M12.4 1a7 7 0 010 10' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.sound-btn.off .sb-icon{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3l5 6M15 3l-5 6' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3l5 6M15 3l-5 6' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.6}
+.intro-caption{position:absolute;z-index:4;left:50%;bottom:34px;transform:translateX(-50%);max-width:min(620px,calc(100% - 40px));background:#f7f3ebee;border:1px solid var(--ink);padding:10px 16px;font:italic 17px/1.4 Georgia,serif;text-align:center;box-shadow:0 6px 20px #0001;pointer-events:none}
+body:not([data-view="city"]) .intro-caption{display:none}
+body.intro-waiting .intro-caption{font:600 13px system-ui,sans-serif;letter-spacing:.06em;font-style:normal;animation:intro-blink 2.4s ease-in-out infinite}
+@keyframes intro-blink{50%{opacity:.55}}
+@media(max-width:710px){.sound-btn .sb-text{display:none}.intro-caption{bottom:70px;font-size:15px}}
+.claim{position:relative;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.claim-btn{display:block;text-align:center;padding:9px 12px;border:1.5px dashed #e34234;color:#e34234;text-decoration:none;font:800 15px var(--display);letter-spacing:.12em;text-transform:uppercase;background:transparent}
+.claim-btn:hover,.claim-btn:focus-visible{background:#e34234;color:#fff;border-style:solid}
+.claim-tip{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#fff;border:1px solid var(--ink);padding:11px 13px;font:13px/1.45 system-ui,sans-serif;color:var(--ink);box-shadow:0 8px 24px #0002;opacity:0;visibility:hidden;transform:translateY(4px);transition:.18s;z-index:5}
+.claim-tip b{display:block;font:800 14px var(--display);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:#e34234}
+.claim:hover .claim-tip,.claim-btn:focus-visible+.claim-tip{opacity:1;visibility:visible;transform:none}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -293,7 +307,7 @@ body[data-view="city"] .derive-panel{display:none}
 <header>
 <button class="brand" id="reset" aria-label="wwAw, reset the map"><span class="logo">ww<b>A</b>w</span><span class="brand-title">Worldwide Art Web</span></button>
 <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="a11y">Search galleries, artists or addresses</span><input id="search" type="search" placeholder="Search galleries, artists, addresses" autocomplete="off"></label>
-<button class="pill" id="directoryToggle" type="button" aria-expanded="false">Directory</button><details class="when" id="when"><summary>When <span id="whenValue">· Now</span></summary><div class="when-panel"><strong>New York time</strong><label>Date<input id="whenDate" type="date"></label><label>Time<input id="whenTime" type="time"></label><button class="pill" id="now">Use current time</button></div></details>
+<button class="pill sound-btn" id="soundToggle" type="button" aria-pressed="true" title="Sound on or off"><span class="sb-icon" aria-hidden="true"></span><span class="sb-text">Sound</span></button><button class="pill" id="directoryToggle" type="button" aria-expanded="false">Directory</button><details class="when" id="when"><summary>When <span id="whenValue">· Now</span></summary><div class="when-panel"><strong>New York time</strong><label>Date<input id="whenDate" type="date"></label><label>Time<input id="whenTime" type="time"></label><button class="pill" id="now">Use current time</button></div></details>
 <button id="googlePilotLaunch" type="button">Google Maps pilot</button>
 </header>
 <main class="shell">
@@ -308,6 +322,7 @@ body[data-view="city"] .derive-panel{display:none}
 <section class="mapwrap" aria-label="Interactive map of New York City and Tribeca">
 <div id="map"></div><div id="pins" class="pins"></div>
 <div id="cityMap" aria-label="City gallery district map"></div>
+<div class="intro-caption" id="introCaption" hidden aria-live="polite"></div>
 <div class="city-title"><h1>New York City</h1><p><span>Gallery districts</span></p><div class="city-perspective" id="cityPerspective" role="group" aria-label="City map perspective" hidden>
 <button id="flatCity" type="button" aria-pressed="true">2D</button><button id="threeCity" type="button" aria-pressed="false">3D</button>
 </div></div>
@@ -624,6 +639,9 @@ function renderCard() {
     preview+currentSection+(g.hours.length?section('Hours',hoursText(g.hours)):'')+nextSection+
     (g.website?'<div class="links">'+
     (g.website?'<a class="link" href="'+esc(g.website)+'" target="_blank" rel="noopener">Visit gallery website <span aria-hidden="true">↗</span></a>':'')+'</div>':'');
+  const claimSubject='Claim my gallery on wwAw: '+g.name;
+  const claimBody='Hi Sharon,\n\nI would like to claim my gallery on wwAw (Worldwide Art Web).\n\nGallery: '+g.name+'\nAddress: '+(g.address||'')+'\nMy name:\nMy role at the gallery:\nBest phone or email to reach me:\n\nThank you!';
+  card.insertAdjacentHTML('beforeend','<div class="claim"><a class="claim-btn" href="mailto:sharon@urbanmix.tech?subject='+encodeURIComponent(claimSubject)+'&body='+encodeURIComponent(claimBody)+'" aria-describedby="claimTip">Claim this gallery</a><div class="claim-tip" id="claimTip" role="tooltip"><b>What does claiming mean?</b>Claiming lets the gallery take ownership of its wwAw listing: keep hours, exhibitions and openings up to date, add images, be highlighted on the map, and add a walk-through 3D tour of the space. Send the request and we will contact you to verify that you represent the gallery.</div></div>');
   const fresh=card.querySelector('.tour-preview iframe');
   if(fresh&&keepFrame&&keepFrame.dataset.src===fresh.dataset.src)fresh.replaceWith(keepFrame);
 }
@@ -1134,6 +1152,7 @@ function modeButtons() {
   $('cityToggle').setAttribute('aria-pressed',String(state.mode!=='city'));
 }
 function setMode(mode,{reset=false,keepDistrict=false}={}) {
+  if(window.wwawIntro){if(mode==='city')wwawIntro.enterCity();else wwawIntro.leaveCity();}
   const old=state.mode;
   if(!map&&mode==='street') {
     announce('Street view requires a browser with WebGL.');
@@ -1424,6 +1443,84 @@ function fitWalk(){
   const fit=map.cameraForBounds([[Math.min(...lngs)-pad,Math.min(...lats)-pad],[Math.max(...lngs)+pad,Math.max(...lats)+pad]],{padding:{top:60,bottom:60,left:innerWidth>710?330:40,right:60},bearing:map.getBearing()});
   if(fit)setCamera({center:fit.center,zoom:Math.min(17.6,fit.zoom+.3),pitch:state.mode==='top'?0:53,bearing:map.getBearing()},1000);
 }
+
+/* ---------- Intro sound: generated city ambience + voiceover, first visit only ---------- */
+window.wwawIntro=(()=>{
+  const LINES=[
+    "Welcome to wwAw, the Worldwide Art Web.",
+    "This is a map of New York's galleries, drawn district by district, opening by opening.",
+    "In 1957, the French writer and filmmaker Guy Debord cut up a map of Paris and rearranged it into a collage he called The Naked City.",
+    "Its fragments were joined by red arrows, tracing the pull that certain streets exert on the people who walk them.",
+    "Debord and the Situationists called this psychogeography: the study of how the atmosphere of a city shapes our feelings and our paths.",
+    "Their method was the dérive, the drift. Walking without a fixed route, and letting the city lead.",
+    "wwAw borrows that spirit. The blue districts are the city's art quarters. Every dot is a gallery. The red arrows lead you to the door.",
+    "Open a neighborhood, step inside a gallery in three D, or follow a night walk from opening to opening.",
+    "The map is yours to drift through. Begin anywhere."
+  ];
+  const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+  let muted=store.get('wwaw-sound')==='off', played=store.get('wwaw-intro')==='played';
+  let ctx=null,master=null,timers=[],running=false,lineIdx=0,speaking=false;
+  const cap=$('introCaption'),btn=$('soundToggle');
+  function paintButton(){btn.setAttribute('aria-pressed',String(!muted));btn.classList.toggle('off',muted);btn.querySelector('.sb-text').textContent=muted?'Sound off':'Sound';}
+  function noiseBuffer(c,seconds,brown){const b=c.createBuffer(1,c.sampleRate*seconds,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.2;}else d[i]=w;}return b;}
+  function reverb(c){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}const v=c.createConvolver();v.buffer=b;return v;}
+  function startAmbience(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    const verb=reverb(ctx),wet=ctx.createGain();wet.gain.value=.55;verb.connect(wet);wet.connect(master);
+    // distant city rumble
+    const rum=ctx.createBufferSource();rum.buffer=noiseBuffer(ctx,8,true);rum.loop=true;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;const rg=ctx.createGain();rg.gain.value=.22;
+    rum.connect(lp);lp.connect(rg);rg.connect(master);rum.start();
+    // slow traffic swells
+    const sw=ctx.createBufferSource();sw.buffer=noiseBuffer(ctx,6,false);sw.loop=true;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;
+    const sg=ctx.createGain();sg.gain.value=.0;const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.07;lg.gain.value=.018;lfo.connect(lg);lg.connect(sg.gain);
+    const base=ctx.createConstantSource?ctx.createConstantSource():null;if(base){base.offset.value=.02;base.connect(sg.gain);base.start();}
+    sw.connect(bp);bp.connect(sg);sg.connect(master);sw.start();lfo.start();
+    // delicate distant bells
+    const notes=[523.25,587.33,659.25,783.99,880,1046.5];
+    const bell=()=>{if(!running)return;const t=ctx.currentTime,f=notes[Math.floor(Math.random()*notes.length)];
+      for(const [mult,amp] of [[1,.05],[2.01,.012],[3.98,.006]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*mult;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+4.5);o.connect(g);g.connect(verb);g.connect(master);o.start(t);o.stop(t+4.6);}
+      timers.push(setTimeout(bell,5000+Math.random()*9000));};
+    timers.push(setTimeout(bell,2500));
+    master.gain.linearRampToValueAtTime(.9,ctx.currentTime+3);
+  }
+  function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    const pref=['Samantha','Ava','Allison','Serena','Karen','Moira','Google UK English Female','Google US English','Microsoft Aria','Microsoft Jenny','Daniel'];
+    for(const n of pref){const v=vs.find(x=>x.name.includes(n));if(v)return v;}return vs[0]||null;}
+  function duck(on){if(master&&ctx)master.gain.linearRampToValueAtTime(on?.45:.9,ctx.currentTime+.6);}
+  function speakNext(){
+    if(!running||muted)return;
+    if(lineIdx>=LINES.length){speaking=false;duck(false);cap.hidden=true;timers.push(setTimeout(()=>stop(true),9000));return;}
+    const text=LINES[lineIdx++];cap.textContent=text;cap.hidden=false;
+    if(!('speechSynthesis' in window)){timers.push(setTimeout(speakNext,Math.max(2600,text.length*62)));return;}
+    const u=new SpeechSynthesisUtterance(text.replace('wwAw','W W A W').replace('three D','3D'));
+    const v=pickVoice();if(v)u.voice=v;u.rate=.9;u.pitch=1;u.volume=1;
+    u.onend=()=>timers.push(setTimeout(speakNext,650));u.onerror=()=>timers.push(setTimeout(speakNext,400));
+    speaking=true;duck(true);speechSynthesis.speak(u);
+  }
+  function start(){
+    if(running||muted||played||state.mode!=='city')return;
+    running=true;played=true;store.set('wwaw-intro','played');
+    document.body.classList.remove('intro-waiting');
+    startAmbience();timers.push(setTimeout(speakNext,2200));
+  }
+  function stop(fade){
+    running=false;timers.forEach(clearTimeout);timers=[];
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+    cap.hidden=true;document.body.classList.remove('intro-waiting');
+    if(ctx){const c=ctx;try{master.gain.cancelScheduledValues(c.currentTime);master.gain.setValueAtTime(master.gain.value,c.currentTime);master.gain.linearRampToValueAtTime(0,c.currentTime+(fade?2.5:.3));}catch(e){}setTimeout(()=>c.close().catch(()=>{}),fade?2800:500);ctx=null;}
+  }
+  btn.addEventListener('click',e=>{e.stopPropagation();muted=!muted;store.set('wwaw-sound',muted?'off':'on');paintButton();
+    if(muted)stop(false);else if(!played)start();});
+  const firstGesture=e=>{if(e.target.closest&&e.target.closest('#soundToggle'))return;start();if(played)['pointerdown','keydown'].forEach(t=>removeEventListener(t,firstGesture,true));};
+  paintButton();
+  if(!played&&!muted){document.body.classList.add('intro-waiting');cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;
+    ['pointerdown','keydown'].forEach(t=>addEventListener(t,firstGesture,true));
+    if('speechSynthesis' in window)speechSynthesis.getVoices();}
+  return {leaveCity(){if(running)stop(true);else if(!played){cap.hidden=true;}},enterCity(){if(!played&&!muted&&!running){cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;}}};
+})();
 $('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
 $('eventsTab').addEventListener('click',()=>setTimeout(fitWalk,0));
 renderDerive();
