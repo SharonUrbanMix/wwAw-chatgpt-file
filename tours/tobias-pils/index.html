@@ -186,6 +186,22 @@ html.preview .tbar,html.preview .gmline,html.preview #wwaw,html.preview #welcome
 #welcome .wb{gap:10px}
 #wwaw{text-shadow:none!important;border-bottom:0!important;background:#cdd3fb;padding:4px 12px}
 #wwaw:hover{opacity:1;background:#002FA7;color:#fff}
+
+/* wwAw touches: light blue highlights, Klein blue for active, vermilion accents (same palette as the map) */
+:root{--wl:#c7d1ff;--wk:#002FA7;--wv:#e34234}
+#welcome .tl,#welcome .wa,#welcome .wt,#welcome .wd,#welcome .wb button{background:var(--wl)!important}
+#welcome .tl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wv);margin-right:8px;vertical-align:1px}
+#welcome #wstep{background:var(--wk)!important;color:#fff!important}
+#welcome #wstep:hover{background:#001a99!important}
+#wwaw{background:var(--wl)!important;color:var(--wk)!important;font:600 14px/1.2 'Inter Tight',Inter,system-ui,sans-serif!important;letter-spacing:.01em!important;padding:4px 12px!important;border:0!important;text-shadow:none!important;text-decoration:none!important}
+#wwaw:hover{background:var(--wk)!important;color:#fff!important;opacity:1!important}
+.dots i.on,.th.on::before{background:var(--wk)!important}
+.pl-num.on circle,svg.plan .pt.on circle{fill:var(--wk)!important;stroke:var(--wk)!important}
+.pl-num:hover circle,svg.plan .pt:hover circle,svg.plan .pt.hv circle,.pl-num.hv circle{fill:var(--wv)!important;stroke:var(--wv)!important}
+.pl-num:hover text,svg.plan .pt:hover text,svg.plan .pt.hv text{fill:#fff!important}
+.acts button.on,.tbar .r button.on{border-bottom:2px solid var(--wv)!important}
+.tools button.on,#top .mn button.on,#plan .pc button.on{text-decoration-color:var(--wv)!important;text-decoration-thickness:2px!important}
+::selection{background:var(--wl)}
 </style>
 </head>
 <body>
