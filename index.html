@@ -206,7 +206,8 @@ a,.card .link{color:var(--cobalt)}
 .entrance-arrow svg{display:block;width:18px;height:36px}
 .legend i{background:#c7d1ff;border-color:#6f82d9}
 .legend .legend-entrance svg{width:9px;height:18px}
-.item .mark{color:#002fa7}
+.item .mark{color:#e34234}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -346,7 +347,7 @@ const boroughs = [[[[-74.05051,40.56642],[-74.0503,40.56642],[-74.05013,40.56641
 const $ = id => document.getElementById(id);
 const entranceArrow='<svg viewBox="0 0 26 52" aria-hidden="true"><path d="M10 1h6v31h8L13 51 2 32h8z" fill="#e34234" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const arrow = '<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="currentColor" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
-$('legendTour').outerHTML='<span><i style="background:#002fa7;border-color:#001a66"></i> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span>';
+$('legendTour').outerHTML='<span><i style="background:#c7d1ff;border:2px solid #002fa7"></i> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const center = [-74.00515,40.71845];
 const districts = [
@@ -558,7 +559,21 @@ function refreshPins() {
   pins=[];
   const container=$('pins');
   container.replaceChildren();
+  wireBuildings=[];wireSvg=null;
   if(!ready||state.mode==='city') return;
+  wireSvg=document.createElementNS(svgNS,'svg');
+  wireSvg.classList.add('wire');
+  wireSvg.innerHTML='<path fill="none" stroke="#002fa7" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  container.appendChild(wireSvg);
+  const wired=new Set();
+  for(const g of galleries) {
+    if(!g.tour||!activeIds.has(g.id)) continue;
+    for(const m of g.matches||[]) {
+      if(wired.has(m.building.id)) continue;
+      wired.add(m.building.id);
+      wireBuildings.push({polygons:m.building.geometry.coordinates,height:m.building.properties.height});
+    }
+  }
   function add(mark, className, contents, y, label, id) {
     if(!mark) return;
     const el=document.createElement(id?'button':'div');
@@ -598,14 +613,37 @@ function refreshPins() {
   }
   map.triggerRepaint();
 }
+let wireBuildings=[],wireSvg=null;
+function screenPoint(lngLat,altitude=0) {
+  const t=map.transform,m=t.modelViewProjectionMatrix,ws=t.worldSize;
+  const mc=maplibregl.MercatorCoordinate.fromLngLat(lngLat,0);
+  const x=mc.x*ws,y=mc.y*ws,z=altitude*t.pixelsPerMeter;
+  const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+  if(w<=0) return null;
+  return [((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)*mapNode.clientWidth/2,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*mapNode.clientHeight/2];
+}
+function drawWire() {
+  if(!wireSvg) return;
+  const {clientWidth:width,clientHeight:height}=mapNode;
+  wireSvg.setAttribute('viewBox','0 0 '+width+' '+height);
+  const top=state.mode==='top';
+  let d='';
+  for(const {polygons,height:h} of wireBuildings) for(const poly of polygons) for(const ring of poly) {
+    const base=ring.map(p=>screenPoint(p,0)), roof=top?base:ring.map(p=>screenPoint(p,h+.2));
+    if(base.some(v=>!v)||roof.some(v=>!v)) continue;
+    const loop=pts=>'M'+pts.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
+    d+=loop(base)+(top?'':loop(roof)+base.map((v,i)=>'M'+v[0].toFixed(1)+' '+v[1].toFixed(1)+'L'+roof[i][0].toFixed(1)+' '+roof[i][1].toFixed(1)).join(''));
+  }
+  wireSvg.firstChild.setAttribute('d',d);
+}
 function positionPins() {
   if(!map) return;
+  drawWire();
   const {clientWidth:width,clientHeight:height}=mapNode;
-  const pitch=map.getPitch()*Math.PI/180;
   for(const {el,lngLat,altitude,offset} of pins) {
-    const pt=map.project(lngLat);
-    const perMeter=512*Math.pow(2,map.getZoom())/(40075016.686*Math.cos(lngLat[1]*Math.PI/180));
-    const x=pt.x, y=pt.y-(altitude||0)*perMeter*Math.sin(pitch)+offset;
+    const pt=screenPoint(lngLat,altitude||0);
+    if(!pt){el.hidden=true;continue;}
+    const x=pt[0], y=pt[1]+offset;
     el.hidden=x<-40||x>width+40||y<-60||y>height+60;
     if(el.hidden) continue;
     el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';
@@ -885,7 +923,7 @@ function drawFallback() {
     const d=path(b.geometry.coordinates),g=byBuilding.get(b.id)?.filter(v=>activeIds.has(v.id));
     if(!g?.length) {shape('path',{d,fill:'#eeeeee',stroke:'#b0b0b0','stroke-width':.38,'fill-rule':'evenodd'});continue;}
     const tour=g.some(v=>v.tour);
-    const shapeEl=shape('path',{d,fill:tour?'#002fa7':(g.includes(state.selected)?'#8ea0ff':'#c7d1ff'),stroke:tour?'#001a66':'#6f82d9','stroke-width':g.includes(state.selected)?2:1,'fill-rule':'evenodd'});
+    const shapeEl=shape('path',{d,fill:g.includes(state.selected)?'#8ea0ff':'#c7d1ff',stroke:tour?'#002fa7':'#6f82d9','stroke-width':tour?2.4:(g.includes(state.selected)?2:1),'fill-rule':'evenodd'});
     click(shapeEl,g.map(v=>v.name).join(', '),()=>selectGallery(g[(g.indexOf(state.selected)+1)%g.length],false));
   }
   for(const g of galleryResults().filter(g=>g.tour&&g.match)) {
@@ -1035,14 +1073,14 @@ function installLayers() {
   map.addSource('footprints',{type:'geojson',data:geo(buildings),attribution:'NYC Open Data'});
   map.addSource('highlights',{type:'geojson',data:geo([])});
   map.addSource('glow',{type:'geojson',data:geo([])});
-  const galleryColor=['case',['get','tour'],'#002fa7',['get','selected'],'#8ea0ff','#c7d1ff'];
+  const galleryColor=['case',['get','selected'],'#8ea0ff','#c7d1ff'];
   const add=(id,type,source,paint)=>map.addLayer({id,type,source,paint});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.24,position:[1.5,210,38]});
   add('building-plan','fill','footprints',{'fill-color':'#eeeeee','fill-opacity':.86,'fill-outline-color':'#c9c9c9'});
   add('ground-glow','circle','glow',{'circle-color':'#002fa7','circle-radius':['interpolate',['linear'],['zoom'],14,10,19,38,22,70],'circle-blur':1,'circle-opacity':.28,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
   add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':'#e8e8e8','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
   add('gallery-plan','fill','highlights',{'fill-color':galleryColor,'fill-opacity':1});
-  add('gallery-border','line','highlights',{'line-color':['case',['get','tour'],'#001a66','#6f82d9'],'line-width':['case',['get','selected'],2.5,1]});
+  add('gallery-border','line','highlights',{'line-color':['case',['get','tour'],'#002fa7','#6f82d9'],'line-width':['case',['get','tour'],2.4,['get','selected'],2.5,1]});
   add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.15],'fill-extrusion-vertical-gradient':true});
   map.addLayer({id:'project-roof-anchors',type:'custom',renderingMode:'2d',render(){positionPins();}});
   map.on('click',e=>{
