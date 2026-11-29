@@ -504,7 +504,7 @@ events.push({gallery:'d-d-d-d',title:'Dérive · Tribeca opening night gallery w
 events.sort((a,b)=>a.date.localeCompare(b.date));
 derive.stops=derive.stops.map((at,i)=>({at,ids:[["d-d-d-d"], ["almine-rech"], ["anat-ebgi"], ["nino-mier-gallery"], ["ppow-gallery", "matthew-brown"], ["harkawik"], ["nyc-marian-goodman-385broadway"], ["grimm"]][i]}));
 // Clean opening-view stills for 3D tour previews (no tour UI text); galleries without one fall back to the live tour
-const tourStills={'anat-ebgi':'previews/anat-ebgi.jpg','matthew-brown':'previews/matthew-brown.jpg'};
+const tourStills={'anat-ebgi':'previews/anat-ebgi.jpg','matthew-brown':'previews/matthew-brown.jpg','nino-mier-gallery':'previews/nino-mier-gallery.jpg'};
 let tribecaIds=null;
 const isInView=g=>g&&(state.mode==='city'||(tribecaIds||=new Set(districtGalleries('Tribeca').map(x=>x.id))).has(g.id));
 let eventIds=new Set();
