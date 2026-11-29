@@ -1316,6 +1316,21 @@ function installLayers() {
   });
   ready=true;
   if(state.mode==='city')setMode('city',{reset:true,keepDistrict:true});else update();
+  openDeepLink();
+}
+/* Deep links: ?n=tribeca opens the neighborhood, ?g=<gallery id> opens that gallery at its entrance.
+   Coming back from a GalleryMix tour (referrer or ?from=<tour host>) lands on that gallery in Tribeca. */
+function openDeepLink(){
+  const q=new URLSearchParams(location.search),hash=location.hash.replace('#','').toLowerCase();
+  let host=(q.get('from')||'').toLowerCase();
+  if(!host){try{const r=document.referrer&&new URL(document.referrer);if(r&&/gallerymix-.*\.netlify\.app$/.test(r.hostname))host=r.hostname;else if(r&&r.origin===location.origin&&r.pathname.startsWith('/tours/'))host='path:'+r.pathname.split('/')[2];}catch(e){}}
+  let g=q.get('g')?byId.get(q.get('g')):null;
+  if(!g&&host)g=galleries.find(x=>{try{if(!x.tour)return false;const u=new URL(x.tour,location.href);return host.startsWith('path:')?u.pathname.split('/')[2]===host.slice(5):u.hostname===host;}catch(e){return false;}})||null;
+  const wantTribeca=g||(q.get('n')||hash)==='tribeca';
+  if(!wantTribeca)return;
+  if(window.wwawIntro)wwawIntro.leaveCity();
+  setMode('three',{reset:true});
+  if(g)setTimeout(()=>selectGallery(g,false),1500);
 }
 try {
   map=new maplibregl.Map({container:mapNode,style:baseStyle,...defaultCamera,maxPitch:85,maxZoom:24,minZoom:9,renderWorldCopies:false,attributionControl:{compact:true}});
