@@ -1461,6 +1461,8 @@ function fitWalk(){
 
 /* ---------- Intro sound: generated city ambience + voiceover, first visit only ---------- */
 window.wwawIntro=(()=>{
+  const CUES=[0,4.92,11.0,18.38,25.24,34.46,41.42,51.89,58.86]; // caption start times in audio/intro-voice.mp3
+  let voice=null;
   const LINES=[
     "Welcome to wwAw, the Worldwide Art Web.",
     "This is a map of New York's galleries, drawn district by district, opening by opening.",
@@ -1505,25 +1507,25 @@ window.wwawIntro=(()=>{
     const pref=['Samantha','Ava','Allison','Serena','Karen','Moira','Google UK English Female','Google US English','Microsoft Aria','Microsoft Jenny','Daniel'];
     for(const n of pref){const v=vs.find(x=>x.name.includes(n));if(v)return v;}return vs[0]||null;}
   function duck(on){if(master&&ctx)master.gain.linearRampToValueAtTime(on?.45:.9,ctx.currentTime+.6);}
-  function speakNext(){
+  function playVoice(){
     if(!running||muted)return;
-    if(lineIdx>=LINES.length){speaking=false;duck(false);cap.hidden=true;timers.push(setTimeout(()=>stop(true),9000));return;}
-    const text=LINES[lineIdx++];cap.textContent=text;cap.hidden=false;
-    if(!('speechSynthesis' in window)){timers.push(setTimeout(speakNext,Math.max(2600,text.length*62)));return;}
-    const u=new SpeechSynthesisUtterance(text.replace('wwAw','W W A W').replace('three D','3D'));
-    const v=pickVoice();if(v)u.voice=v;u.rate=.9;u.pitch=1;u.volume=1;
-    u.onend=()=>timers.push(setTimeout(speakNext,650));u.onerror=()=>timers.push(setTimeout(speakNext,400));
-    speaking=true;duck(true);speechSynthesis.speak(u);
+    voice=new Audio('audio/intro-voice.mp3');voice.preload='auto';
+    let shown=-1;
+    voice.addEventListener('timeupdate',()=>{let i=0;for(let k=0;k<CUES.length;k++)if(voice.currentTime>=CUES[k])i=k;if(i!==shown){shown=i;cap.textContent=LINES[i];cap.hidden=false;}});
+    voice.addEventListener('ended',()=>{duck(false);cap.hidden=true;timers.push(setTimeout(()=>stop(true),7000));});
+    voice.addEventListener('error',()=>{cap.hidden=true;});
+    duck(true);
+    voice.play().catch(()=>{cap.hidden=true;});
   }
   function start(){
     if(running||muted||played||state.mode!=='city')return;
     running=true;played=true;store.set('wwaw-intro','played');
     document.body.classList.remove('intro-waiting');
-    startAmbience();timers.push(setTimeout(speakNext,2200));
+    startAmbience();timers.push(setTimeout(playVoice,2200));
   }
   function stop(fade){
     running=false;timers.forEach(clearTimeout);timers=[];
-    if('speechSynthesis' in window)speechSynthesis.cancel();
+    if(voice){const v=voice;voice=null;let vol=v.volume;const f=setInterval(()=>{vol-=.1;if(vol<=0){clearInterval(f);v.pause();}else v.volume=vol;},fade?120:20);}
     cap.hidden=true;document.body.classList.remove('intro-waiting');
     if(ctx){const c=ctx;try{master.gain.cancelScheduledValues(c.currentTime);master.gain.setValueAtTime(master.gain.value,c.currentTime);master.gain.linearRampToValueAtTime(0,c.currentTime+(fade?2.5:.3));}catch(e){}setTimeout(()=>c.close().catch(()=>{}),fade?2800:500);ctx=null;}
   }
@@ -1533,7 +1535,7 @@ window.wwawIntro=(()=>{
   paintButton();
   if(!played&&!muted){document.body.classList.add('intro-waiting');cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;
     ['pointerdown','keydown'].forEach(t=>addEventListener(t,firstGesture,true));
-    if('speechSynthesis' in window)speechSynthesis.getVoices();}
+}
   return {leaveCity(){if(running)stop(true);else if(!played){cap.hidden=true;}},enterCity(){if(!played&&!muted&&!running){cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;}}};
 })();
 $('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
