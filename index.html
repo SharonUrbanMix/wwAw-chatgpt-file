@@ -225,6 +225,14 @@ body[data-view="city"] .derive-panel{display:none}
 .derive-toggle{margin:6px 10px 10px;padding:4px 9px;border:1px solid var(--ink);background:var(--surface);font-size:11px;cursor:pointer}
 .derive-stop{position:absolute;top:0;left:0;pointer-events:auto;cursor:pointer;padding:0}
 @media(max-width:710px){.derive-panel{top:52px;left:7px;max-height:45%}}
+.walk-nights{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-top:1px solid var(--line)}
+.walk-nights button{border:1px solid var(--ink);background:var(--surface);padding:3px 8px;font:800 13px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.walk-nights button span{display:inline-block;min-width:15px;margin-left:3px;border-radius:8px;background:#e34234;color:#fff;font-size:11px;text-align:center}
+.walk-nights button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.event-pin{border-color:#e34234;color:var(--ink);font-weight:500;border-radius:2px}
+.event-pin b{color:#e34234}
+.event-pin:after{content:"";position:absolute;top:100%;left:50%;height:44px;border-left:1.5px solid #e34234}
+.event-pin:before{content:"";position:absolute;top:calc(100% + 40px);left:calc(50% - 3px);width:7px;height:7px;border-radius:50%;background:#e34234}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -273,7 +281,7 @@ body[data-view="city"] .derive-panel{display:none}
 <div class="control mapbuttons"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="north" aria-label="Reset north and center">↑</button></div>
 <div class="control walk" id="walk" hidden><button data-walk="w" aria-label="Walk forward">↑</button><button data-walk="a" aria-label="Walk left">←</button><button data-walk="s" aria-label="Walk backward">↓</button><button data-walk="d" aria-label="Walk right">→</button></div>
 <div class="legend"><span><i></i> Gallery</span><span id="legendTour"></span></div>
-<details class="derive-panel" id="derivePanel"><summary><span class="derive-swatch"></span>Dérive · Jan 15 <small>Opening night walk</small></summary><ol id="deriveStops"></ol><button type="button" id="deriveToggle" class="derive-toggle">Hide route</button></details>
+<details class="derive-panel" id="derivePanel"><summary><span class="derive-swatch"></span><span id="walkTitle">Dérive · Jan 15</span> <small id="walkSub">Opening night walk</small></summary><div id="walkNights" class="walk-nights" hidden></div><ol id="deriveStops"></ol><button type="button" id="deriveToggle" class="derive-toggle">Hide route</button></details>
 <article class="card" id="card" aria-label="Selected gallery" hidden></article>
 <div class="notice" id="notice" role="status" hidden></div>
 </section>
@@ -521,7 +529,7 @@ function renderList() {
     const event=state.tab==='events', g=event?byId.get(r.gallery):r;
     const desc=event?[r.type,g?.name].filter(Boolean).join(' · '):[g.address,g.borough].filter(Boolean).join(' · ');
     const mark=event?badgeDay.format(asDate(r.date)):g.tour?arrow:'';
-    return '<button class="item" data-gallery="'+esc(g.id)+'" aria-current="'+(state.selected===g)+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>';
+    return '<button class="item" data-gallery="'+esc(g.id)+'"'+(event?' data-date="'+esc(r.date)+'"':'')+' aria-current="'+(state.selected===g)+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>';
   }).join('')||'<p class="empty">No '+noun+' match these filters.</p>';
 }
 function clock(t) {
@@ -609,7 +617,7 @@ function refreshPins() {
     container.appendChild(el);
     pins.push({el,lngLat:g.match.edge.point,altitude:0,offset:0,anchor:'tip'});
   }
-  if(state.deriveOn!==false) derive.stops.forEach((stop,i)=>{
+  if(state.deriveOn!==false) (state.walk?.stops||[]).forEach((stop,i)=>{
     const el=document.createElement('button');
     el.className='derive-stop';el.textContent=i+1;
     el.setAttribute('aria-label','Stop '+(i+1)+': '+stop.ids.map(id=>byId.get(id)?.name).join(' and '));
@@ -620,16 +628,18 @@ function refreshPins() {
   if(state.selected?.match) add(state.selected.match,'tip',esc(state.selected.name),-33,null,null);
   if(state.tab==='events') {
     const reported=new Map();
-    for(const e of eventResults()) {
+    for(const e of events) {
       const g=byId.get(e.gallery);
-      if(!g?.match) continue;
+      if(!g?.match||e.date!==state.night||!isInView(g)) continue;
       const id=g.match.building.id, entries=reported.get(id)||[];
-      if(!entries.some(v=>v.date===e.date)) entries.push(e);
+      entries.push(e);
       reported.set(id,entries);
     }
     for(const entries of reported.values()) {
-      const e=entries[0],g=byId.get(e.gallery),label=entries.slice(0,2).map(v=>badgeDay.format(asDate(v.date))).join(' / ');
-      add(g.match,'event-pin',esc(label)+(entries.length>2?' +'+(entries.length-2):''),state.selected===g?-61:-20,e.type+' at '+g.name,g.id);
+      const e=entries[0],g=byId.get(e.gallery);
+      const when=e.start?timeRange(e.start,e.end):e.type;
+      const label='<b>'+esc(when)+'</b> '+esc(g.name)+(entries.length>1?' · '+entries.length+' shows':'');
+      add(g.match,'event-pin',label,state.selected===g?-78:-44,e.type+' at '+g.name,g.id);
     }
   }
   map.triggerRepaint();
@@ -671,6 +681,7 @@ function positionPins() {
   }
 }
 function repaintMap() {
+  renderDerive();
   activeIds=new Set((state.tab==='galleries'?galleryResults():eventResults().map(e=>byId.get(e.gallery))).filter(Boolean).map(g=>g.id));
   if(state.selected) activeIds.add(state.selected.id);
   drawAtlas();
@@ -691,6 +702,7 @@ function repaintMap() {
     const show=!city&&(id==='ground-glow'||(id.includes('3d')?!top:top));
     map.setLayoutProperty(id,'visibility',show?'visible':'none');
   }
+  map.getSource('derive').setData({type:'Feature',geometry:{type:'LineString',coordinates:(state.walk?.line?.length>1?state.walk.line:[[0,0],[0,0]])},properties:{}});
   for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&state.deriveOn!==false?'visible':'none');
   refreshPins();
 }
@@ -1158,21 +1170,99 @@ $('filters').addEventListener('click',e=>{
 $('filters').addEventListener('change',e=>{
   if(['eventType','from','to'].includes(e.target.id)){state[e.target.id]=e.target.value;update();}
 });
-$('list').addEventListener('click',e=>{const d=e.target.closest('[data-district]')?.dataset.district;if(d){chooseDistrict(d);return;}selectGallery(byId.get(e.target.closest('[data-gallery]')?.dataset.gallery),true);});
+$('list').addEventListener('click',e=>{const d=e.target.closest('[data-district]')?.dataset.district;if(d){chooseDistrict(d);return;}const night=e.target.closest('[data-date]')?.dataset.date;if(night&&state.mode!=='city')state.night=night;selectGallery(byId.get(e.target.closest('[data-gallery]')?.dataset.gallery),true);});
 $('card').addEventListener('click',e=>{
   if(e.target.closest('#exploreTribeca'))setMode('three',{reset:true});
   if(e.target.closest('#closeCard')){state.selected=null;state.district=null;update();}
   const pick=e.target.closest('.district-list [data-gallery]');
   if(pick)selectGallery(byId.get(pick.dataset.gallery),false);
 });
-function renderDerive(){
-  const fmt=id=>{const g=byId.get(id);if(!g)return '';
-    const opening=events.filter(e=>e.gallery===id&&e.date===derive.date&&e.type==='Opening').map(e=>e.title.split(',')[0]);
-    const onView=g.shows.filter(x=>x.start&&x.end&&x.start<=derive.date&&derive.date<=x.end).map(x=>x.title);
-    const note=opening.length?'<em class="open">Opening: '+esc(opening.join(' · '))+'</em>':onView.length?'<em>'+esc(onView[0])+'</em>':'';
-    return '<b>'+esc(g.name)+(g.tour?' <span class="d3">3D</span>':'')+'</b>'+note;};
-  $('deriveStops').innerHTML=derive.stops.map((s,i)=>'<li><button type="button" data-gallery="'+esc(s.ids[0])+'"><span class="n">'+(i+1)+'</span><span class="t">'+s.ids.map(fmt).join('')+'<small>'+esc(byId.get(s.ids[0])?.address||'')+'</small></span></button></li>').join('');
+const walkGraph=(()=>{
+  const [cx,cy]=meters([-74.004,40.7185]),R=1600,pts=[],keys=new Map(),adj=[];
+  const node=p=>{const k=Math.round(p[0]/4)+','+Math.round(p[1]/4);if(!keys.has(k)){keys.set(k,pts.length);pts.push(p);adj.push([]);}return keys.get(k);};
+  const link=(a,b)=>{if(a===b)return;const d=Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);adj[a].push([b,d]);adj[b].push([a,d]);};
+  for(const [,line] of cityRoads){if(!line.some(([x,y])=>Math.abs(x-cx)<R&&Math.abs(y-cy)<R))continue;for(let i=1;i<line.length;i++)link(node(line[i-1]),node(line[i]));}
+  const grid=new Map(),cell=p=>Math.floor(p[0]/8)+','+Math.floor(p[1]/8);
+  pts.forEach((p,i)=>{const k=cell(p);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i);});
+  pts.forEach((p,i)=>{const gx=Math.floor(p[0]/8),gy=Math.floor(p[1]/8);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))||[])if(j>i&&Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1])<7&&!adj[i].some(e=>e[0]===j))link(i,j);});
+  const edges=[];adj.forEach((l,a)=>l.forEach(([b])=>{if(a<b)edges.push([a,b]);}));
+  function snap(lngLat){const p=meters(lngLat);let best=null;for(const [a,b] of edges){const [x1,y1]=pts[a],[x2,y2]=pts[b],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;if(!L)continue;const t=Math.max(0,Math.min(1,((p[0]-x1)*dx+(p[1]-y1)*dy)/L)),q=[x1+t*dx,y1+t*dy],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.d)best={d,a,b,q,da:Math.sqrt(L)*t,db:Math.sqrt(L)*(1-t)};}return best;}
+  function run(s){const n=pts.length,dist=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1),h=[];
+    const push=(d,v)=>{h.push([d,v]);let i=h.length-1;while(i){const q=(i-1)>>1;if(h[q][0]<=h[i][0])break;[h[q],h[i]]=[h[i],h[q]];i=q;}};
+    const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m;}}return top;};
+    dist[s.a]=s.da;dist[s.b]=s.db;push(s.da,s.a);push(s.db,s.b);
+    while(h.length){const [d,u]=pop();if(d>dist[u])continue;for(const [v,w] of adj[u])if(d+w<dist[v]){dist[v]=d+w;prev[v]=u;push(d+w,v);}}
+    return {dist,prev};}
+  function leg(r,s,t){
+    if((s.a===t.a&&s.b===t.b)||(s.a===t.b&&s.b===t.a))return {d:Math.hypot(s.q[0]-t.q[0],s.q[1]-t.q[1]),pts:[s.q,t.q]};
+    const va=r.dist[t.a]+t.da,vb=r.dist[t.b]+t.db,end=va<=vb?t.a:t.b,chain=[];
+    for(let v=end;v!==-1;v=r.prev[v])chain.push(pts[v]);
+    return {d:Math.min(va,vb),pts:[s.q,...chain.reverse(),t.q]};}
+  return {snap,run,leg};
+})();
+const toLngLat=([x,y])=>[x/84370-73.969,40.754-y/111130];
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v%60)).padStart(2,'0');
+const timeRange=(a,b)=>a?(clock(a).replace(/ (AM|PM)$/,a&&b&&(+a.slice(0,2)>=12)===(+b.slice(0,2)>=12)?'':' $1')+(b?'–'+clock(b):'')):'';
+const nightCache=new Map();
+function nightPlan(date){
+  if(nightCache.has(date))return nightCache.get(date);
+  const byGallery=new Map();
+  for(const e of events){const g=byId.get(e.gallery);if(e.date!==date||!g?.coord||!isInView(g))continue;if(!byGallery.has(g.id))byGallery.set(g.id,[]);byGallery.get(g.id).push(e);}
+  const stops=[...byGallery].map(([id,evs])=>{const g=byId.get(id);const snap=walkGraph.snap(g.match?.edge.point||g.coord);return {ids:[id],evs,snap,at:toLngLat(snap.q),start:evs.map(e=>e.start).filter(Boolean).sort()[0]||null};});
+  const n=stops.length,runs=stops.map(st=>walkGraph.run(st.snap)),D=stops.map((a,i)=>stops.map((b,j)=>i===j?{d:0,pts:[]}:walkGraph.leg(runs[i],a.snap,b.snap)));
+  let best=null;
+  const perm=(order,left,cost)=>{if(best&&cost>=best.cost)return;if(!left.length){best={order,cost};return;}for(const k of left){const c=order.length?D[order[order.length-1]][k].d:0;
+    const late=order.length&&stops[k].start&&stops[order[order.length-1]].start&&stops[k].start<stops[order[order.length-1]].start?10000:0;perm([...order,k],left.filter(x=>x!==k),cost+c+late);}};
+  perm([],[...Array(n).keys()],0);
+  const order=best?best.order:[];
+  let line=[],t=Math.min(...stops.map(st=>st.start?mins(st.start):Infinity));if(!isFinite(t))t=18*60;
+  const planned=order.map((k,i)=>{const st=stops[k];let walk=0;
+    if(i){const lg=D[order[i-1]][k];walk=Math.max(1,Math.round(lg.d/80));t+=walk;line=line.concat(lg.pts.map(toLngLat));}
+    if(st.start&&t<mins(st.start))t=mins(st.start);
+    const arrive=t;t+=25;return {...st,arrive,walk};});
+  const total=order.slice(1).reduce((sum,k,i)=>sum+D[order[i]][k].d,0);
+  const plan={date,stops:planned,line,meters:total};
+  nightCache.set(date,plan);return plan;
 }
+function nightOptions(){
+  const dates=[...new Set(eventResults().map(e=>e.date))].sort();
+  return dates.map(d=>({date:d,count:new Set(events.filter(e=>e.date===d&&isInView(byId.get(e.gallery))).map(e=>e.gallery)).size}));
+}
+function galleryNote(id,date){const g=byId.get(id);if(!g)return '';
+  const opening=events.filter(e=>e.gallery===id&&e.date===date&&e.type==='Opening').map(e=>e.title.split(',')[0]);
+  const onView=g.shows.filter(x=>x.start&&x.end&&x.start<=date&&date<=x.end).map(x=>x.title);
+  return '<b>'+esc(g.name)+(g.tour?' <span class="d3">3D</span>':'')+'</b>'+(opening.length?'<em class="open">Opening: '+esc(opening.join(' · '))+'</em>':onView.length?'<em>'+esc(onView[0])+'</em>':'');}
+function currentWalk(){
+  if(state.tab!=='events')return {kind:'derive',title:'Dérive · Jan 15',sub:'Opening night walk',line:derive.line,
+    stops:derive.stops.map(st=>({...st,html:st.ids.map(id=>galleryNote(id,derive.date)).join('')+'<small>'+esc(byId.get(st.ids[0])?.address||'')+'</small>'}))};
+  const nights=nightOptions();
+  if(!nights.length)return {kind:'night',title:'Night walk',sub:'No events in this period',line:[],stops:[],nights};
+  if(!nights.some(x=>x.date===state.night))state.night=nights.reduce((a,x)=>x.count>a.count?x:a,nights[0]).date;
+  const plan=nightPlan(state.night);
+  return {kind:'night',title:'Night walk · '+badgeDay.format(asDate(state.night)),nights,
+    sub:plan.stops.length+(plan.stops.length===1?' stop':' stops')+(plan.meters?' · '+Math.round(plan.meters/80)+' min on foot':''),
+    line:plan.line,stops:plan.stops.map((st,i)=>({...st,html:st.evs.map(e=>{const g=byId.get(e.gallery);
+      const when=e.start?timeRange(e.start,e.end):'Time not listed';
+      return '<b>'+esc(g.name)+(g.tour?' <span class="d3">3D</span>':'')+'</b><em class="open">'+esc(e.type)+' · '+esc(when)+'</em><em>'+esc(e.title.length>70?e.title.slice(0,68)+'…':e.title)+'</em>';}).filter((v,j,a)=>a.indexOf(v)===j).join('')+
+      '<small>'+(i?st.walk+' min walk · ':'Start · ')+'arrive ~'+clock(hhmm(st.arrive))+' · '+esc(byId.get(st.ids[0])?.address||'')+'</small>'}))};
+}
+function renderDerive(){
+  const w=state.walk=currentWalk();
+  $('walkTitle').textContent=w.title;$('walkSub').textContent=w.sub;
+  $('walkNights').hidden=w.kind!=='night'||!w.nights.length;
+  if(w.kind==='night')$('walkNights').innerHTML=w.nights.map(x=>'<button type="button" data-night="'+x.date+'" aria-pressed="'+(x.date===state.night)+'">'+badgeDay.format(asDate(x.date))+(x.count>1?' <span>'+x.count+'</span>':'')+'</button>').join('');
+  $('deriveStops').innerHTML=w.stops.map((st,i)=>'<li><button type="button" data-gallery="'+esc(st.ids[0])+'"><span class="n">'+(i+1)+'</span><span class="t">'+st.html+'</span></button></li>').join('');
+}
+function fitWalk(){
+  const pts=(state.walk?.stops||[]).map(st=>st.at);
+  if(!map||!pts.length||state.mode==='city')return;
+  const lngs=pts.map(p=>p[0]),lats=pts.map(p=>p[1]),pad=.0012;
+  const fit=map.cameraForBounds([[Math.min(...lngs)-pad,Math.min(...lats)-pad],[Math.max(...lngs)+pad,Math.max(...lats)+pad]],{padding:{top:60,bottom:60,left:innerWidth>710?330:40,right:60},bearing:map.getBearing()});
+  if(fit)setCamera({center:fit.center,zoom:Math.min(17.6,fit.zoom+.3),pitch:state.mode==='top'?0:53,bearing:map.getBearing()},1000);
+}
+$('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
+$('eventsTab').addEventListener('click',()=>setTimeout(fitWalk,0));
 renderDerive();
 if(innerWidth>710)$('derivePanel').open=true;
 $('deriveStops').addEventListener('click',e=>{const b=e.target.closest('[data-gallery]');if(b)selectGallery(byId.get(b.dataset.gallery),false);});
