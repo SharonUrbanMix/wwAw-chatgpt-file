@@ -233,6 +233,11 @@ body[data-view="city"] .derive-panel{display:none}
 .event-pin b{color:#e34234}
 .event-pin:after{content:"";position:absolute;top:100%;left:50%;height:44px;border-left:1.5px solid #e34234}
 .event-pin:before{content:"";position:absolute;top:calc(100% + 40px);left:calc(50% - 3px);width:7px;height:7px;border-radius:50%;background:#e34234}
+.city-title .city-perspective{position:static;width:max-content;margin-top:14px}
+.city-title .city-perspective[hidden]{display:none}
+.city-title p{margin-top:8px}
+.city-title p span{background:linear-gradient(transparent 18%,#c7d1ff 18%,#c7d1ff 94%,transparent 94%);padding:0 10px 0 6px;margin-left:-6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(max-width:710px){.city-title .city-perspective{margin-top:8px}}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -271,10 +276,9 @@ body[data-view="city"] .derive-panel{display:none}
 <section class="mapwrap" aria-label="Interactive map of New York City and Tribeca">
 <div id="map"></div><div id="pins" class="pins"></div>
 <div id="cityMap" aria-label="City gallery district map"></div>
-<div class="city-title"><h1>New York City</h1><p>Gallery districts</p></div>
-<div class="city-perspective" id="cityPerspective" role="group" aria-label="City map perspective" hidden>
+<div class="city-title"><h1>New York City</h1><p><span>Gallery districts</span></p><div class="city-perspective" id="cityPerspective" role="group" aria-label="City map perspective" hidden>
 <button id="flatCity" type="button" aria-pressed="true">2D</button><button id="threeCity" type="button" aria-pressed="false">3D</button>
-</div>
+</div></div>
 <div class="view-toggle" role="group" aria-label="Map scale"><button id="showCity" aria-pressed="true">City</button><button id="cityToggle" aria-pressed="false">Neighborhood</button></div>
 <a class="city-attribution" href="https://data.cityofnewyork.us/d/inkn-q76z" target="_blank" rel="noopener">Map data © NYC Open Data</a>
 <div class="control modes" id="modes" aria-label="Map view"><button data-mode="top" aria-pressed="false">Top</button><button data-mode="three" aria-pressed="true" class="active">3D</button></div>
