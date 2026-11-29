@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>try{if(/[?&]preview(=1|=true)?(&|$)/.test(location.search))document.documentElement.classList.add('preview')}catch(e){}</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meeson Pae, Seed Memory · 3D tour · GalleryMix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<style>
+:root{--ink:#111;--mute:#777;--line:#dcdcdc;--bg:#fff;--serif:'Instrument Serif',Georgia,serif;--sans:'Inter Tight',system-ui,-apple-system,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+a:hover{opacity:.6}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.tl{font-family:var(--sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.it{font-family:var(--serif);font-style:italic;font-weight:400}
+/* landing */
+header.site{display:flex;align-items:baseline;justify-content:space-between;padding:22px 40px;border-bottom:1px solid var(--line);gap:20px;flex-wrap:wrap}
+header.site .name{font-size:19px;font-weight:500;letter-spacing:.01em}
+header.site nav{display:flex;gap:28px}
+header.site nav a{border:0}
+.concept{padding:8px 40px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:56px 40px 64px;border-bottom:1px solid var(--line);align-items:end}
+.hero .k{color:var(--mute)}
+.hero h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(56px,8vw,124px);line-height:.92;margin:14px 0 22px;letter-spacing:-.01em}
+.hero .artist{font-size:22px;font-weight:500;margin-top:16px}
+.hero .meta{font-size:15px;color:#333}
+.enter{display:inline-block;margin-top:30px;font-size:17px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.hero figure{cursor:pointer}
+.hero figure img{width:100%;max-height:68vh;object-fit:contain;object-position:right bottom;display:block}
+.hero figcaption{font-size:12px;color:var(--mute);margin-top:8px;text-align:right}
+.cols{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:48px;padding:48px 40px;border-bottom:1px solid var(--line)}
+.cols h2,.plansec h2{font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+.cols p{margin-bottom:12px;max-width:56ch}
+.cols .src{font-size:12px;color:var(--mute)}
+.checklist{list-style:none}
+.checklist li{display:grid;grid-template-columns:22px 44px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center;font-size:13.5px}
+.checklist li:hover{background:#fafafa}
+.checklist img{width:44px;height:44px;object-fit:cover;display:block}
+.checklist .n{color:var(--mute);font-size:12px}
+.checklist .t{font-family:var(--serif);font-style:italic;font-size:17px}
+.checklist .s{color:var(--mute);font-size:12px}
+.notin{margin-top:18px;font-size:12.5px;color:#555}
+.notin span{display:block;padding:3px 0}
+.plansec{padding:48px 40px;border-bottom:1px solid var(--line)}
+.plansec .sub{color:var(--mute);font-size:13px;margin:-8px 0 18px;max-width:80ch}
+.plansec svg{width:100%;height:auto;display:block}
+footer{padding:28px 40px 60px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:820px){
+ header.site,.concept,.hero,.cols,.plansec,footer{padding-left:20px;padding-right:20px}
+ header.site nav{gap:16px;font-size:13px}
+ .hero{grid-template-columns:1fr;padding-top:32px}
+ .hero figure{order:-1}
+ .cols{grid-template-columns:1fr;gap:36px}
+}
+/* plan */
+.pl-wall{fill:#111}
+.pl-inf{fill:url(#hatch);stroke:#111;stroke-width:.03}
+.pl-floor{fill:#fff}
+#plan-tour .pl-floor{cursor:crosshair}
+.pl-off{fill:url(#hatch2)}
+.pl-art{fill:#9a9a9a}
+.pl-num circle{fill:#fff;stroke:#111;stroke-width:.03;cursor:pointer}
+.pl-num text{font-family:var(--sans);font-size:.3px;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:500}
+.pl-num:hover circle,.pl-num.on circle{fill:#111}
+.pl-num:hover text,.pl-num.on text{fill:#fff}
+.pl-dim{stroke:#111;stroke-width:.018;fill:none}
+.pl-dimt{font-family:var(--sans);font-size:.27px;text-anchor:middle;fill:#111}
+.pl-room{font-family:var(--sans);text-anchor:middle;fill:#111}
+.pl-note{font-family:var(--sans);font-size:.2px;fill:#555}
+/* tour */
+
+/* info overlay (former landing page) */
+#info{position:fixed;inset:0;z-index:70;background:#fff;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+#info.on{display:block}
+#info .ix{position:sticky;top:0;float:right;z-index:2;margin:14px 22px 0 0;font-size:13px;background:#fff;padding:4px 0;border-bottom:1px solid #111}
+#welcome{position:absolute;left:22px;bottom:78px;max-width:820px;z-index:3;transition:opacity .6s;color:#111;text-shadow:0 0 18px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
+#welcome .tl{color:#444}
+#welcome .wa{font-size:20px;font-weight:500;margin-top:8px}
+#welcome .wt{font-family:var(--serif);font-style:italic;font-size:clamp(46px,6.4vw,92px);line-height:.95;margin:4px 0 12px}
+#welcome .wd{font-size:14px;color:#222}
+#welcome .wb{display:flex;gap:22px;margin-top:18px;font-size:15px}
+#welcome .wb button{border-bottom:1px solid #111;padding-bottom:2px}
+#welcome.off{opacity:0;pointer-events:none}
+.tbar .gal{font-size:15px;font-weight:500}
+.tbar .gal span{font-weight:400;color:#666;font-size:13px;margin-left:6px}
+.tbar .r a{border-bottom:0}
+
+#tour{position:fixed;inset:0;background:#e9e9e7;z-index:50;display:none;overflow:hidden}
+#tour.on{display:block}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.tbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;pointer-events:none;gap:12px}
+.tbar>*{pointer-events:auto}
+.tbar .ttl{font-size:13px}
+.tbar .ttl b{font-weight:500}
+.tbar .ttl i{font-family:var(--serif);font-size:16px}
+.tbar .r{display:flex;gap:18px;font-size:13px}
+.tbar .r button.on{border-bottom:1px solid #111}
+.gmline{position:absolute;left:22px;top:44px;font-size:11px;color:#555;pointer-events:none}
+.bbar{position:absolute;left:0;right:0;bottom:0;padding:14px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(to top,rgba(255,255,255,.82),rgba(255,255,255,0));font-size:13px}
+.dots{display:flex;gap:7px;flex-wrap:wrap;max-width:34%}
+.dots i{width:7px;height:7px;border-radius:50%;background:#bbb;cursor:pointer;display:block}
+.dots i.on{background:#111}
+.nav{display:flex;align-items:center;gap:14px;min-width:0}
+.nav button{font-size:18px;line-height:1;padding:2px 6px}
+.nav .cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .cur .num{font-variant-numeric:tabular-nums;color:#555;margin-right:8px}
+.nav .cur .it{font-size:17px}
+.acts{display:flex;gap:18px}
+.acts button.on{border-bottom:1px solid #111}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:#333;background:rgba(255,255,255,.85);padding:10px 16px;pointer-events:none;transition:opacity .6s;text-align:center}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#555;background:#eceae6;z-index:5}
+/* label panel */
+#panel{position:absolute;top:0;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .35s ease;overflow-y:auto;z-index:6;padding:22px 24px 40px}
+#panel.on{transform:none}
+#panel .x{position:absolute;right:14px;top:12px;font-size:20px}
+#panel img{width:100%;display:block;margin:18px 0 16px;background:#f3f3f3}
+#panel .a{font-weight:500}
+#panel .t{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.05;margin:2px 0 6px;outline:none}
+#panel .t:focus{background:#fafafa}
+#panel .ym{color:#444;font-size:13.5px;outline:none}
+#panel .d{margin:16px 0;font-size:14px;color:#222}
+#panel dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+#panel dt{color:var(--mute)}
+#panel .pal{display:flex;gap:0;margin:16px 0 4px;height:18px}
+#panel .pal span{flex:1}
+#panel textarea{width:100%;min-height:70px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:inherit;font-size:13px;padding:8px 0;resize:vertical;outline:none;margin-top:14px}
+#panel .lnk{display:flex;gap:18px;margin-top:16px;font-size:13px;flex-wrap:wrap}
+#panel .lnk button{border-bottom:1px solid #111}
+#panel .src{font-size:11px;color:var(--mute);margin-top:14px}
+/* plan sheet in tour */
+#sheet{position:absolute;left:22px;bottom:64px;width:420px;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:10px 12px 8px;z-index:4;display:none}
+#sheet.on{display:block}
+#sheet.big{left:22px;right:22px;top:70px;bottom:70px;width:auto;display:flex;flex-direction:column}
+#sheet.big svg{flex:1;height:100%}
+#sheet .h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+#sheet .h button{border-bottom:1px solid #111;margin-left:12px}
+#sheet svg{width:100%;height:auto;display:block}
+#tip{position:fixed;pointer-events:none;z-index:80;background:#fff;border:1px solid var(--line);padding:6px;font-size:11.5px;display:none;width:150px}
+#tip img{width:100%;display:block;margin-bottom:4px}
+@media (max-width:760px){
+ #panel{width:100%;top:auto;height:62%;border-left:0;border-top:1px solid var(--line);transform:translateY(100%)}
+ #panel.on{transform:none}
+ #sheet{left:10px;right:10px;width:auto;bottom:96px}
+ #sheet.big{left:8px;right:8px;top:60px;bottom:96px}
+ .bbar{flex-wrap:wrap;padding:10px 14px 14px;gap:8px}
+ .dots{max-width:100%;order:3;width:100%;justify-content:center}
+ .tbar{padding:12px 14px}
+ .tbar .hm{display:none}
+ .tbar .r{gap:14px}
+ #welcome{left:16px;right:16px;bottom:118px}
+ .tbar .gal span{display:none}
+ .gmline{top:44px}
+ #welcome .wt{font-size:48px}
+ .gmline{left:14px;top:38px}
+}
+#panel img.ph{margin:4px 0 4px;opacity:.95}
+#panel .cap{font-size:11px;color:#888;margin-bottom:10px}
+.kind{font-size:11px;color:#888;letter-spacing:.04em;text-transform:uppercase}
+
+/* keep clear of the hosting badge in the bottom right corner */
+.bbar{padding-right:236px}
+#panel{left:0;right:auto;border-left:0;border-right:1px solid var(--line);transform:translateX(-100%)}
+#panel.on{transform:none}
+@media (max-width:820px){.bbar{padding-right:22px;padding-bottom:64px}}
+@media (max-width:760px){#panel{top:0;bottom:auto;height:62%;border-right:0;border-top:0;border-bottom:1px solid var(--line);transform:translateY(-100%)}#panel.on{transform:none}}
+@media (max-width:760px){.bbar{padding-right:16px}}
+
+/* link back to the Worldwide Art Web map, International Klein Blue */
+#wwaw{position:absolute;left:22px;top:72px;z-index:5;color:#002FA7;border-bottom:1.5px solid #002FA7;font-size:14px;font-weight:600;letter-spacing:.01em;padding-bottom:1px;text-shadow:0 0 10px rgba(255,255,255,.9)}
+#wwaw:hover{opacity:.7}
+@media (max-width:760px){#wwaw{left:16px;top:66px;font-size:13px}}
+
+/* preview mode (?preview=1): live 3D only, no text, for map cards */
+html.preview .tbar,html.preview .gmline,html.preview #wwaw,html.preview #welcome,html.preview .bbar,html.preview #hint,html.preview #sheet,html.preview #panel,html.preview #tip,html.preview #info{display:none!important}
+
+/* highlighter labels over the 3D (replaces the white glow) */
+#welcome{text-shadow:none!important}
+#welcome .tl,#welcome .wa,#welcome .wt,#welcome .wd{width:fit-content;background:#cdd3fb;padding:3px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#welcome .wa{margin-top:10px}
+#welcome .wt{letter-spacing:.05em;padding:4px 16px 8px;margin:6px 0 6px}
+#welcome .wd{margin-top:0}
+#welcome .wb button{background:#cdd3fb;padding:6px 12px}
+#welcome .wb{gap:10px}
+#wwaw{text-shadow:none!important;border-bottom:0!important;background:#cdd3fb;padding:4px 12px}
+#wwaw:hover{opacity:1;background:#002FA7;color:#fff}
+</style>
+</head>
+<body>
+<div id="info" aria-label="About the exhibition">
+<button class="ix" id="iclose">Back to the tour &times;</button>
+<header class="site">
+ <div class="name">Anat Ebgi <span style="color:#777;font-weight:400;font-size:14px">&nbsp;372 Broadway</span></div>
+ <nav class="tl"><a href="#about">Exhibition</a><a href="#artist">Artist</a><a href="#works">Works</a><a href="#visit">Visit</a></nav>
+ <a class="tl" href="https://www.anatebgi.com/exhibitions/meeson-pae-seed-memory" target="_blank" rel="noopener">Inquire ↗</a>
+</header>
+<div class="concept">Concept tour by GalleryMix · not an official gallery page</div>
+<section class="hero">
+ <div>
+  <div class="tl k">Now on view</div>
+  <div class="artist">Meeson Pae</div>
+  <h1>Seed Memory</h1>
+  <div class="meta">November 6 to December 19, 2026<br>372 Broadway, New York</div>
+  <button class="enter" data-enter="0">Back into the exhibition &rarr;</button>
+ </div>
+ <figure data-enter="11"><img src="art/stimuli.jpg" alt="Meeson Pae, Seed Memory (Stimuli), 2026"><figcaption>Meeson Pae, <span class="it">Seed Memory (Stimuli)</span>, 2026</figcaption></figure>
+</section>
+<section class="cols">
+ <div id="about">
+  <h2>About the exhibition</h2>
+  <p>Pae's new paintings and sculptures build a natural history of organisms that do not quite exist. Her painted species read as flowers, fungi and seedpods, set in dim, atmospheric landscapes that recall nineteenth century Romantic and Symbolist painting, and the scale keeps slipping so that something microscopic fills a three panel canvas.</p>
+  <p>The works grew partly out of visits to Jeju, the volcanic South Korean island where her family has its roots, and her reading on its plants, coastline and traditions. The title treats the seed as stored instruction for a future life. Around the paintings, groupings of cast metal, ceramic and plaster sculpture spread across the floor and up the walls.</p>
+  <p class="src">Summarised from the gallery's press release. Work descriptions in this tour are written from the installation photos.</p>
+  <h2 id="artist" style="margin-top:34px">Artist</h2>
+  <p>Meeson Pae was born in 1979 in Indianapolis, studied fine art at the University of California, Los Angeles, and lives and works in Los Angeles. <span class="it">Seed Memory</span> is her second solo show with Anat Ebgi and her first in New York.</p>
+ </div>
+ <div id="works">
+  <h2>Works in the tour</h2>
+  <ul class="checklist" id="checklist"></ul>
+  <div class="notin"><b style="font-weight:500">Matching</b>
+   <span>All twelve works on the gallery's selected works list appear in this scan. Six more pieces in the room, the three small framed panels and three floor and wall sculptures, are not on that list and are shown untitled.</span>
+  </div>
+ </div>
+ <div id="visit">
+  <h2>Visit</h2>
+  <p>Anat Ebgi<br>372 Broadway<br>New York, NY 10013</p>
+  <p>Tuesday to Saturday, 11 am to 6 pm<br>Through December 19, 2026</p>
+  <p>Details on the <a href="https://www.anatebgi.com/exhibitions/meeson-pae-seed-memory" target="_blank" rel="noopener">gallery's exhibition page</a>.</p>
+  <h2 style="margin-top:34px">The tour</h2>
+  <p style="font-size:13.5px">Built from an iPhone LiDAR room scan made on November 14, 2026 and one photo per stop. Walls, partitions, entrance and floor come from the scan. Paintings hang where they were tapped and are sized from the gallery's list.</p>
+  <p style="font-size:13.5px">The scan does not capture sculpture. Each sculpture is placed at its tap point and modelled as a stand-in, sized from the list or the photo, with the real installation photo on its label.</p>
+  <p><button class="enter" data-enter="0" style="margin-top:6px">Back into the tour &rarr;</button></p>
+ </div>
+</section>
+<section class="plansec">
+ <h2>Ground floor plan</h2>
+ <p class="sub">Click a number to step into the tour at that work. Hatched walls are inferred where the scan stopped short: the storefront window, the end of the north wall and the back office. Dashed outlines are sculpture footprints. Walls are squared to the main axis.</p>
+ <div id="plan-land"></div>
+</section>
+<footer><span>Concept tour by GalleryMix. Not affiliated with or endorsed by Anat Ebgi or the artist. All works © Meeson Pae.</span><span>Scan: November 14, 2026 · Units: metres</span></footer>
+</div>
+
+<div id="tour" class="on" aria-label="3D tour">
+ <canvas id="c" tabindex="0"></canvas>
+ <div id="loading">Hanging the show…</div>
+ <div class="tbar">
+  <div class="ttl"><span class="gal">Anat Ebgi <span>372 Broadway</span></span></div>
+  <div class="r"><button data-info="about">Exhibition</button><button data-info="works">Works</button><button data-info="visit" class="hm">Visit</button><button id="bplan">Plan</button><button id="btop" class="hm">Top view</button><a href="https://www.anatebgi.com/exhibitions/meeson-pae-seed-memory" target="_blank" rel="noopener" class="hm">Inquire ↗</a></div>
+ </div>
+ <a id="wwaw" href="https://wwaw-map.pages.dev/">&larr; Back to wwAw</a>
+ <div class="gmline">Concept tour by GalleryMix · not an official gallery page</div>
+ <div id="welcome"><div class="tl">Now on view</div><div class="wa">Meeson Pae</div><div class="wt">Seed Memory</div><div class="wd">November 6 to December 19, 2026 · 372 Broadway, New York</div><div class="wb"><button id="wstep">Step inside &rarr;</button><button data-info="about">About the show</button></div></div>
+ <div class="hint" id="hint" style="opacity:0">Drag to look · WASD or arrows to walk<br>Click the floor to walk there · click a work to view it</div>
+ <div id="sheet"><div class="h"><span class="tl">Ground floor plan</span><span><button id="senl">Enlarge</button><button id="sclose">Close</button></span></div><div id="plan-tour"></div></div>
+ <div class="bbar">
+  <div class="dots" id="dots"></div>
+  <div class="nav"><button id="prev" aria-label="Previous">&lsaquo;</button><div class="cur" id="cur"></div><button id="next" aria-label="Next">&rsaquo;</button></div>
+  <div class="acts"><button id="play">Play</button><button id="blabel">Label</button></div>
+ </div>
+ <aside id="panel"></aside>
+</div>
+<div id="tip"></div>
+<script>
+window.SCENE={"walls": [{"id": "N1", "a": [-4.61, -3.95], "b": [0.51, -3.95], "out": [0, -1], "kind": "scan", "name": "North wall, front", "h": 4.71, "t": 0.2}, {"id": "W1", "a": [0.51, -3.95], "b": [0.51, -5.33], "out": [-1, 0], "kind": "scan", "name": "North jog", "h": 4.71, "t": 0.2}, {"id": "N2", "a": [0.51, -5.33], "b": [7.99, -5.33], "out": [0, -1], "kind": "scan", "name": "North wall", "h": 4.71, "t": 0.2}, {"id": "N2i", "a": [7.99, -5.33], "b": [10.25, -5.33], "out": [0, -1], "kind": "inferred", "name": "North wall", "h": 4.71, "t": 0.2}, {"id": "W4", "a": [10.25, -5.33], "b": [10.25, -3.26], "out": [1, 0], "kind": "scan", "name": "Step wall", "h": 4.71, "t": 0.2}, {"id": "N3", "a": [10.25, -3.26], "b": [18.67, -3.26], "out": [0, -1], "kind": "scan", "name": "North wall, rear gallery", "h": 4.71, "t": 0.2}, {"id": "N3i", "a": [18.67, -3.26], "b": [20.0, -3.26], "out": [0, -1], "kind": "inferred", "name": "North wall, rear gallery", "h": 4.71, "t": 0.2}, {"id": "E1i", "a": [20.0, -3.26], "b": [20.0, -2.61], "out": [1, 0], "kind": "inferred", "name": "", "h": 4.71, "t": 0.2}, {"id": "W9", "a": [20.0, -2.61], "b": [22.0, -2.61], "out": [0, -1], "kind": "scan", "name": "Office", "h": 4.71, "t": 0.2}, {"id": "W9i", "a": [22.0, -2.61], "b": [25.2, -2.61], "out": [0, -1], "kind": "inferred", "name": "Office", "h": 4.71, "t": 0.2}, {"id": "E2i", "a": [25.2, -2.61], "b": [25.2, 1.2], "out": [1, 0], "kind": "inferred", "name": "Office", "h": 4.71, "t": 0.2}, {"id": "Si2", "a": [20.77, 1.2], "b": [25.2, 1.2], "out": [0, 1], "kind": "inferred", "name": "Office", "h": 4.71, "t": 0.2}, {"id": "S", "a": [-2.25, 1.2], "b": [20.77, 1.2], "out": [0, 1], "kind": "scan", "name": "South wall", "h": 4.71, "t": 0.2}, {"id": "Si1", "a": [-3.85, 1.2], "b": [-2.25, 1.2], "out": [0, 1], "kind": "inferred", "name": "South wall", "h": 4.71, "t": 0.2}, {"id": "W3", "a": [-3.85, 1.2], "b": [-3.85, -0.54], "out": [-1, 0], "kind": "scan", "name": "Entrance wall", "h": 4.71, "t": 0.2}, {"id": "Bi", "a": [-3.85, -0.54], "b": [-4.61, -0.54], "out": [0, 1], "kind": "inferred", "name": "Window bay", "h": 4.71, "t": 0.2}, {"id": "P5", "a": [10.17, -1.32], "b": [10.17, 1.2], "out": [1, 0], "kind": "scan", "name": "Partition", "h": 3.35, "t": 0.2}, {"id": "P8", "a": [19.9, -1.24], "b": [19.9, 1.2], "out": [1, 0], "kind": "scan", "name": "End partition", "h": 3.35, "t": 0.2}], "glaze": {"a": [-4.61, -0.54], "b": [-4.61, -3.95], "sill": 0.72, "head": 3.75}, "door": {"x": -3.85, "z0": -0.2, "z1": 1.2, "h": 2.94}, "floor": [[-4.61, -3.95], [0.51, -3.95], [0.51, -5.33], [10.25, -5.33], [10.25, -3.26], [20.0, -3.26], [20.0, -2.61], [25.2, -2.61], [25.2, 1.2], [-3.85, 1.2], [-3.85, -0.54], [-4.61, -0.54]], "office": [[20.1, -2.61], [25.2, -2.61], [25.2, 1.2], [20.1, 1.2]], "objects": [{"k": "chair", "c": [21.97, -0.18], "d": [0.55, 0.92, 0.63], "r": 50.6}, {"k": "table", "c": [23.14, -0.42], "d": [2.18, 0.8, 1.11], "r": 140.3}, {"k": "storage", "c": [21.08, 1.0], "d": [1.52, 0.81, 0.34], "r": 180}, {"k": "chair", "c": [23.47, -1.05], "d": [0.54, 0.91, 0.59], "r": -126.3}, {"k": "chair", "c": [24.31, -0.48], "d": [0.6, 1.12, 0.69], "r": -113.6}], "rooms": [{"name": "Front gallery", "c": [6.6, -3.1], "area": "86.5 m\u00b2", "ch": "4.71"}, {"name": "Rear gallery", "c": [15.2, -1.9], "area": "43.5 m\u00b2", "ch": "4.71"}], "H": 4.71, "sign": [-2.5, 1.2]};
+window.WORKS=[{"key": "murmurs", "kind": "painting", "pos": [-1.47, -3.95], "n": [0, 1], "h": 1.2, "w": 0.9, "cy": 1.45, "wall": "North wall, front gallery", "title": "Seed Memory (Murmurs)", "size": "120 x 90.2 cm (47 1/4 x 35 1/2 in)", "conf": "Confirmed: size and aspect match", "desc": "Two pale, tube-like forms hang side by side like pitcher plants, their open mouths lined with fine gills, against a dark green field. A small fungal sprig floats at left.", "inv": "MP1054", "medium": "Oil on canvas", "year": "2026", "tag": 1, "photo": "art/ph-5989AD3C.jpg", "img": "art/murmurs.jpg", "thumb": "art/murmurs-t.jpg"}, {"key": "corner", "kind": "sculpture", "pos": [0.82, -4.95], "n": [0.62, 0.78], "h": 1.6, "w": 1.0, "cy": 0.8, "wall": "Floor, north corner", "title": "Seed Pod (Untitled) and corner group", "size": "Seed Pod 55.9 x 15.2 x 10.2 cm (22 x 6 x 4 in); tall stalk about 160 cm, estimated", "conf": "Seed Pod matched by size (the short pod); the tall stalk and coiled piece are not on the selected works list", "desc": "A tall bronze stalk on a bell-shaped foot with a ribbed collar stands in the corner beside a coiled lump of linked rings. In front, a short patinated pod sends up a thin shoot.", "inv": "MP1076 (Seed Pod)", "medium": "Patina on bronze casing and mixed media", "year": "2026", "tag": 2, "photo": "art/ph-838621CB.jpg", "img": "art/ph-838621CB.jpg", "thumb": "art/corner-t.jpg"}, {"key": "release", "kind": "triptych", "pos": [5.17, -5.33], "n": [0, 1], "h": 2.26, "w": 4.57, "cy": 1.41, "wall": "North wall, front gallery", "title": "Seed Memory (Release)", "size": "226 x 457 cm installed (89 x 182 in)", "conf": "Confirmed: the only triptych", "desc": "Across three panels, two swollen golden pods rest on a dark, mirror-like lake under a misty headland. Beaded tendrils link them, and a small pod hangs from a tree at right.", "inv": "MP1045", "medium": "Oil on canvas", "year": "2026", "tag": 3, "photo": "art/ph-29816593.jpg", "img": "art/rel2.jpg", "thumb": "art/rel2-t.jpg"}, {"key": "field", "kind": "sculpture", "pos": [3.2, -2.0], "n": [0.3, 0.954], "h": 1.8, "w": 1.7, "cy": 0.85, "wall": "Floor, front gallery", "title": "Floor grouping", "size": "Tallest stalk about 180 cm, estimated", "conf": "Grouping of bronze stalks with stoneware vessels; may include Seed Memory (Vessel 04), best guess", "desc": "A loose grove of drooping bronze stalks with hanging pods, set among pale stoneware vessels with twig stems and pieces of rough stone.", "inv": "Vessel 04: MP1073, best guess", "medium": "Patina on bronze casing, glazed stoneware, stone", "year": "2026", "tag": 4, "photo": "art/ph-687D6B28.jpg", "img": "art/ph-687D6B28.jpg", "thumb": "art/field-t.jpg"}, {"key": "propagate", "kind": "sculpture", "pos": [9.6, -0.15], "n": [-0.99, 0.12], "h": 1.905, "w": 1.0, "cy": 0.95, "wall": "Floor, in front of the partition", "title": "Seed Memory (Propagate)", "size": "190.5 x 99.1 x 66 cm (75 x 39 x 26 in)", "conf": "Size match (the tallest single sculpture on the list)", "desc": "A patinated bronze form climbs from a puddle-like base dotted with small cones, twisting through knotted, body-like swellings, while a beaded loop swings out to one side.", "inv": "MP1057", "medium": "Patina on bronze casing, sea salt, basalt, shell, stainless steel and other materials", "year": "2026", "tag": 5, "photo": "art/ph-EB19D30A.jpg", "img": "art/ph-EB19D30A.jpg", "thumb": "art/propagate-t.jpg"}, {"key": "small1", "kind": "framed", "pos": [10.17, -0.82], "n": [-1, 0], "h": 0.42, "w": 0.32, "cy": 1.5, "wall": "Partition, west face", "title": "Untitled (small framed panel)", "size": "About 42 x 32 cm framed, estimated", "conf": "Not on the selected works list; title unknown", "desc": "A cracked amber shell opens on a pale, frilled core with a sprouting tendril, small white blossoms on a stem behind. Framed in dark wood.", "inv": "", "medium": "Oil on canvas", "year": "2026", "tag": 9, "photo": "art/ph-4BFC4A0F.jpg", "img": "art/small1.jpg", "thumb": "art/small1-t.jpg"}, {"key": "vessel", "kind": "sculpture", "pos": [9.92, 0.93], "n": [-0.7, -0.7], "h": 0.62, "w": 0.3, "cy": 0.35, "wall": "Floor, partition corner", "title": "Seed Memory (Vessel 01)", "size": "36.8 x 25.4 x 15.2 cm without stick (14 1/2 x 10 x 6 in)", "conf": "Best guess: pale stoneware vessel with a stick, matching the listed note \"without stick\"", "desc": "A pale stoneware vessel tucked into the corner, a fine wire-like stick rising from its tip.", "inv": "MP1070", "medium": "Glazed stoneware, organic matter", "year": "2026", "tag": 5, "photo": "art/ph-EB19D30A.jpg", "img": "art/ph-EB19D30A.jpg", "thumb": "art/vessel-t.jpg"}, {"key": "tension", "kind": "painting", "pos": [10.37, -0.17], "n": [1, 0], "h": 0.8, "w": 0.6, "cy": 1.45, "wall": "Partition, east face", "title": "Seed Memory (Tension)", "size": "80 x 60 cm (31 1/2 x 23 5/8 in)", "conf": "Size match; one of two 80 x 60 cm works, title may be swapped with Germination", "desc": "Ribbed caps curl like ears on thin black stems, rising from a round bulb against a rust brown ground.", "inv": "MP1047", "medium": "Oil on canvas", "year": "2026", "tag": 10, "photo": "art/ph-144936DC.jpg", "img": "art/tension.jpg", "thumb": "art/tension-t.jpg"}, {"key": "tangle", "kind": "sculpture", "pos": [10.75, 0.82], "n": [0.7, -0.7], "h": 0.55, "w": 1.0, "cy": 0.3, "wall": "Floor, partition corner", "title": "Floor group by the partition", "size": "About 100 cm across, estimated", "conf": "Not on the selected works list; title unknown", "desc": "A loose tangle of pale cord, a folded patinated slab and a trumpet-like bronze bloom lie together in the corner.", "inv": "", "medium": "Patina on bronze casing, cord", "year": "2026", "tag": 10, "photo": "art/ph-144936DC.jpg", "img": "art/ph-144936DC.jpg", "thumb": "art/tangle-t.jpg"}, {"key": "wallpod", "kind": "wall", "pos": [12.97, 1.2], "n": [0, -1], "h": 1.15, "w": 0.4, "cy": 1.35, "wall": "South wall, rear gallery", "title": "Untitled (wall pod)", "size": "About 115 x 40 cm, estimated", "conf": "Not on the selected works list; title unknown", "desc": "A shell-like patinated pod fixed to the wall trails a thin stem that ends in a small cluster.", "inv": "", "medium": "Patina on bronze casing", "year": "2026", "tag": 11, "photo": "art/ph-04D14A08.jpg", "img": "art/ph-04D14A08.jpg", "thumb": "art/wallpod-t.jpg"}, {"key": "sow", "kind": "sculpture", "pos": [14.88, -0.8], "n": [-0.35, -0.94], "h": 1.62, "w": 0.83, "cy": 0.85, "wall": "Floor, rear gallery", "title": "Seed Memory (Sow)", "size": "162.6 x 83.8 x 48.3 cm (64 x 33 x 19 in)", "conf": "Best guess by size: the verdigris sphere with its rising stem", "desc": "A heavy verdigris sphere sends one thin, wandering stem up past head height, ending in a small bud.", "inv": "MP1069", "medium": "Patina on bronze casing, sea salt, basalt, shell, stainless steel and other materials", "year": "2026", "tag": 12, "photo": "art/ph-0E9CE74A.jpg", "img": "art/ph-0E9CE74A.jpg", "thumb": "art/sow-t.jpg"}, {"key": "stimuli", "kind": "painting", "pos": [16.65, 1.2], "n": [0, -1], "h": 1.94, "w": 1.5, "cy": 1.36, "wall": "South wall, rear gallery", "title": "Seed Memory (Stimuli)", "size": "194 x 150 cm (76 3/8 x 59 1/16 in)", "conf": "Confirmed: size and aspect match", "desc": "A large tawny seed body with a ribbed, gill-like underside floats in a dark, cloudy space, trailing beaded tendrils and a hanging bulb.", "inv": "MP1049", "medium": "Oil on canvas", "year": "2026", "tag": 13, "photo": "art/ph-C6C3BA37.jpg", "img": "art/stimuli.jpg", "thumb": "art/stimuli-t.jpg"}, {"key": "small2", "kind": "framed", "pos": [16.3, -3.26], "n": [0, 1], "h": 0.42, "w": 0.32, "cy": 1.5, "wall": "North wall, rear gallery", "title": "Untitled (small framed panel)", "size": "About 42 x 32 cm framed, estimated", "conf": "Not on the selected works list; title unknown", "desc": "A spiralled pale bloom and small mushroom caps on a dark stalk, in sepia tones. Framed in dark wood.", "inv": "", "medium": "Oil on canvas", "year": "2026", "tag": 15, "photo": "art/ph-54794B1C.jpg", "img": "art/small2.jpg", "thumb": "art/small2-t.jpg"}, {"key": "small3", "kind": "framed", "pos": [16.95, -3.26], "n": [0, 1], "h": 0.42, "w": 0.32, "cy": 1.5, "wall": "North wall, rear gallery", "title": "Untitled (small framed panel)", "size": "About 42 x 32 cm framed, estimated", "conf": "Not on the selected works list; title unknown", "desc": "Pale curling petals unfold from a dark cup, in warm sepia. Framed in dark wood.", "inv": "", "medium": "Oil on canvas", "year": "2026", "tag": 15, "photo": "art/ph-54794B1C.jpg", "img": "art/small3.jpg", "thumb": "art/small3-t.jpg"}, {"key": "germination", "kind": "painting", "pos": [19.9, -0.08], "n": [-1, 0], "h": 0.8, "w": 0.6, "cy": 1.5, "wall": "End partition", "title": "Seed Memory (Germination)", "size": "80 x 60 cm (31 1/2 x 23 5/8 in)", "conf": "Size match; one of two 80 x 60 cm works, title may be swapped with Tension", "desc": "A split, flesh-toned form opens over a dark husk in a grove of umbrella pines, lit from above.", "inv": "MP1048", "medium": "Oil on canvas", "year": "2026", "tag": 14, "photo": "art/ph-E2EA656E.jpg", "img": "art/germination.jpg", "thumb": "art/germination-t.jpg"}, {"key": "branch", "kind": "sculpture", "pos": [19.62, -0.66], "n": [-0.95, -0.3], "h": 1.4, "w": 0.5, "cy": 0.7, "wall": "Floor, end partition", "title": "Untitled (branch)", "size": "About 140 cm tall, estimated", "conf": "Not on the selected works list; title unknown", "desc": "A bare, silvery branch rises from a knotted green bronze lump lying on the floor.", "inv": "", "medium": "Patina on bronze casing, branch", "year": "2026", "tag": 14, "photo": "art/ph-E2EA656E.jpg", "img": "art/ph-E2EA656E.jpg", "thumb": "art/branch-t.jpg"}, {"key": "disperse", "kind": "painting", "pos": [5.89, 1.2], "n": [0, -1], "h": 1.2, "w": 1.5, "cy": 1.45, "wall": "South wall, front gallery", "title": "Seed Memory (Disperse)", "size": "120 x 150 cm (47 1/4 x 59 1/16 in)", "conf": "Confirmed: the only landscape-format canvas", "desc": "Cupped, shell-like blooms in cream and rust burst from bare ground in a rolling landscape of small trees.", "inv": "MP1046", "medium": "Oil on canvas", "year": "2026", "tag": 6, "photo": "art/ph-0D11DB24.jpg", "img": "art/disperse.jpg", "thumb": "art/disperse-t.jpg"}, {"key": "phase", "kind": "painting", "pos": [0.96, 1.2], "n": [0, -1], "h": 1.5, "w": 1.2, "cy": 1.45, "wall": "South wall, front gallery", "title": "Seed Memory (Phase)", "size": "150 x 120 cm (59 1/16 x 47 1/4 in)", "conf": "Size and aspect match", "desc": "A gourd-like drop sits where a dark field meets a band of bright amber, while pale bubbles rise and scatter through grey and rose cloud.", "inv": "MP1051", "medium": "Oil on canvas", "year": "2026", "tag": 7, "photo": "art/ph-C2F90AED.jpg", "img": "art/phase.jpg", "thumb": "art/phase-t.jpg"}];
+window.PAL={"murmurs": ["#0a151a", "#867056", "#5a4e3e", "#33362f", "#ad9879"], "rel1": ["#383630", "#1c1a13", "#967e59", "#795633", "#c3af74"], "rel2": ["#9c8050", "#735935", "#413724", "#0d110b", "#b9a577"], "rel3": ["#3a3329", "#4c483e", "#75654b", "#191912", "#a38b5b"], "disperse": ["#504333", "#7b664d", "#31241b", "#72482c", "#9b8768"], "phase": ["#50442e", "#978a78", "#27291f", "#605b4e", "#966218"], "small1": ["#3a362c", "#5f513d", "#806f4a", "#151c1c", "#99906b"], "tension": ["#514233", "#705c44", "#2b2d27", "#0a171c", "#9f8e6e"], "stimuli": ["#071112", "#4d483b", "#272b26", "#71644f", "#9b8d71"], "germination": ["#2a2d28", "#70624b", "#4b4537", "#a59674", "#89795d"], "small2": ["#3c3834", "#57493d", "#735f4a", "#2c2c28", "#948167"], "small3": ["#50463a", "#665745", "#272522", "#7c6d57", "#9a8a6e"]};
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+
+const S=window.SCENE, PAL=window.PAL, ARTIST='Meeson Pae', INQ='https://www.anatebgi.com/exhibitions/meeson-pae-seed-memory';
+const ART=window.WORKS.map((a,i)=>Object.assign({},a,{i,num:String(i+1).padStart(2,'0')}));
+const N=ART.length;
+const isSculpt=a=>a.kind==='sculpture';
+const $=s=>document.querySelector(s);
+const LS={get(k){try{return localStorage.getItem('gm-pae-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('gm-pae-'+k,v)}catch(e){}}};
+const titleOf=a=>LS.get('t-'+a.key)||a.title;
+const ymOf=a=>LS.get('ym-'+a.key)||(a.year+', '+a.medium);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kindLabel=a=>({painting:'Painting',triptych:'Painting, triptych',framed:'Painting, framed',wall:'Wall sculpture',sculpture:'Floor sculpture'}[a.kind]);
+
+/* ---------- plan SVG (shared) ---------- */
+const xs=[],zs=[];S.floor.forEach(p=>{xs.push(p[0]);zs.push(p[1])});
+const BB={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+const GB={x0:BB.x0,x1:20.1,z0:BB.z0,z1:BB.z1}; // gallery only, for top view framing
+function wallQuad(w){const [ax,az]=w.a,[bx,bz]=w.b;let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);dx/=L;dz/=L;
+ let nx=-dz,nz=dx; if(nx*w.out[0]+nz*w.out[1]<0){nx=-nx;nz=-nz}
+ return [[ax,az],[bx,bz],[bx+nx*w.t,bz+nz*w.t],[ax+nx*w.t,az+nz*w.t]];}
+function planSVG(opt){
+ const f=v=>(+v).toFixed(3),fm=v=>(+v).toFixed(2);
+ const x0=BB.x0-2.6, z0=BB.z0-2.6, W=BB.x1-BB.x0+5.0, H=BB.z1-BB.z0+6.4;
+ const P=q=>q.map(p=>f(p[0])+','+f(p[1])).join(' ');
+ const LW='.012',TX='.24';
+ let s=`<svg viewBox="${f(x0)} ${f(z0)} ${f(W)} ${f(H)}" xmlns="http://www.w3.org/2000/svg" class="plan" font-family="Inter Tight,Helvetica,Arial,sans-serif">`;
+ s+=`<defs><pattern id="hatch" width=".14" height=".14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".14" height=".14" fill="#fff"/><line x1="0" y1="0" x2="0" y2=".14" stroke="#111" stroke-width=".025"/></pattern>
+ <pattern id="hatch2" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".35" height=".35" fill="#fff"/><line x1="0" y1="0" x2="0" y2=".35" stroke="#d2d2d2" stroke-width=".015"/></pattern></defs>`;
+ s+=`<rect x="${f(x0+.15)}" y="${f(z0+.15)}" width="${f(W-.3)}" height="${f(H-.3)}" fill="#fff" stroke="#111" stroke-width=".02"/>`;
+ s+=`<polygon class="pl-floor" points="${P(S.floor)}"/>`;
+ s+=`<polygon class="pl-off" points="${P(S.office)}"/>`;
+ const oc=S.office.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);
+ s+=`<text x="${f(oc[0])}" y="${f(oc[1]-.1)}" font-size=".22" fill="#888" text-anchor="middle">BACK OFFICE</text><text x="${f(oc[0])}" y="${f(oc[1]+.22)}" font-size=".17" fill="#999" text-anchor="middle">not part of the tour</text>`;
+ S.objects.forEach(o=>{const r=o.r*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),hx=o.d[0]/2,hz=o.d[2]/2;
+  const q=[[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]].map(([u,v])=>[o.c[0]+u*c-v*sn,o.c[1]+u*sn+v*c]);
+  s+=`<polygon points="${P(q)}" fill="none" stroke="#9a9a9a" stroke-width=".012"/>`});
+ // window bay ledge
+ const g=S.glaze;
+ s+=`<rect x="${f(g.a[0])}" y="${f(g.b[1])}" width="${f(-3.85-g.a[0])}" height="${f(g.a[1]-g.b[1])}" fill="#fff" stroke="#111" stroke-width=".008" stroke-dasharray=".08 .05"/>`;
+ s+=`<text transform="translate(${f(-4.15)},${f((g.a[1]+g.b[1])/2)}) rotate(-90)" font-size=".16" text-anchor="middle" fill="#555">WINDOW LEDGE h .72</text>`;
+ // glazing: inferred jambs + double line
+ s+=`<rect x="${f(g.a[0]-.2)}" y="${f(g.b[1]-.2)}" width=".2" height="${f(g.a[1]-g.b[1]+.4)}" fill="url(#hatch)" stroke="#111" stroke-width=".02"/>`;
+ s+=`<rect x="${f(g.a[0]-.13)}" y="${f(g.b[1]+.05)}" width=".06" height="${f(g.a[1]-g.b[1]-.1)}" fill="#fff" stroke="#111" stroke-width=".012"/>`;
+ S.walls.forEach(w=>{s+=`<polygon class="${w.kind==='inferred'?'pl-inf':'pl-wall'}" points="${P(wallQuad(w))}"/>`});
+ // door in W3: cut + leaf + swing
+ const d=S.door, dw=d.z1-d.z0;
+ s+=`<rect x="${f(d.x-.21)}" y="${f(d.z0)}" width=".22" height="${f(dw)}" fill="#fff"/>`;
+ s+=`<line x1="${f(d.x-.2)}" y1="${f(d.z0)}" x2="${f(d.x)}" y2="${f(d.z0)}" stroke="#111" stroke-width="${LW}"/>`;
+ s+=`<line x1="${f(d.x-.2)}" y1="${f(d.z1)}" x2="${f(d.x-.2-dw*.9)}" y2="${f(d.z1-dw*.45)}" stroke="#111" stroke-width=".03"/>`;
+ s+=`<path d="M ${f(d.x-.2-dw*.9)} ${f(d.z1-dw*.45)} A ${dw} ${dw} 0 0 1 ${f(d.x-.2)} ${f(d.z0)}" fill="none" stroke="#111" stroke-width=".008" stroke-dasharray=".06 .04"/>`;
+ s+=`<text x="${f(d.x-1.0)}" y="${f(d.z1+.45)}" font-size=".19" text-anchor="middle">ENTRANCE</text>`;
+ // title wall
+ s+=`<text x="${f(S.sign[0])}" y="${f(S.sign[1]-.35)}" font-size=".15" text-anchor="middle" fill="#555">TITLE WALL</text>`;
+ // works
+ ART.forEach(a=>{const [px,pz]=a.pos,[nx,nz]=a.n;
+  if(a.kind==='sculpture'){const r=Math.max(.16,a.w/2);s+=`<ellipse cx="${f(px)}" cy="${f(pz)}" rx="${f(r)}" ry="${f(r*.8)}" fill="#ececec" stroke="#111" stroke-width=".014" stroke-dasharray=".07 .04"/>`;return}
+  const rx=nz,rz=-nx,hw=a.w/2,dd=a.kind==='wall'?.12:.05;
+  s+=`<polygon class="pl-art" points="${P([[px+rx*hw,pz+rz*hw],[px-rx*hw,pz-rz*hw],[px-rx*hw+nx*dd,pz-rz*hw+nz*dd],[px+rx*hw+nx*dd,pz+rz*hw+nz*dd]])}"/>`;});
+ // rooms
+ S.rooms.forEach(r=>{s+=`<text x="${f(r.c[0])}" y="${f(r.c[1]-.2)}" font-size=".44" text-anchor="middle" font-style="italic" font-family="Instrument Serif,Georgia,serif">${r.name}</text>`;
+  s+=`<text x="${f(r.c[0])}" y="${f(r.c[1]+.16)}" font-size=".19" text-anchor="middle" fill="#444">${r.area} · CH ${r.ch}</text>`;});
+ s+=`<text x="10.27" y="1.75" font-size=".15" text-anchor="middle" fill="#555">PARTITION h 3.35 (est.)</text>`;
+ // dimensions
+ const tick=(x,z)=>`<line x1="${f(x-.09)}" y1="${f(z+.09)}" x2="${f(x+.09)}" y2="${f(z-.09)}" stroke="#111" stroke-width=".02"/>`;
+ function chainH(us,z,ext,labs){let o=`<line x1="${f(us[0]-.15)}" y1="${f(z)}" x2="${f(us[us.length-1]+.15)}" y2="${f(z)}" stroke="#111" stroke-width="${LW}"/>`;
+  us.forEach((x,i)=>{o+=`<line x1="${f(x)}" y1="${f(ext[i])}" x2="${f(x)}" y2="${f(z+(z<ext[i]?-.12:.12))}" stroke="#111" stroke-width=".008"/>`+tick(x,z);
+   if(i){const m=(us[i-1]+x)/2,L=x-us[i-1];const lab=labs&&labs[i-1]!=null?labs[i-1]:fm(L);o+=`<text x="${f(m)}" y="${f(z-.08)}" font-size="${L>.6?TX:'.17'}" text-anchor="middle">${lab}</text>`}});return o}
+ function chainV(ns,x,ext,labs){let o=`<line x1="${f(x)}" y1="${f(ns[0]-.15)}" x2="${f(x)}" y2="${f(ns[ns.length-1]+.15)}" stroke="#111" stroke-width="${LW}"/>`;
+  ns.forEach((z,i)=>{if(ext!=null)o+=`<line x1="${f(ext)}" y1="${f(z)}" x2="${f(x+(x<ext?-.12:.12))}" y2="${f(z)}" stroke="#111" stroke-width=".008"/>`;o+=tick(x,z);
+   if(i){const m=(ns[i-1]+z)/2,L=Math.abs(z-ns[i-1]);o+=`<text transform="translate(${f(x-.08)},${f(m)}) rotate(-90)" font-size="${TX}" text-anchor="middle">${labs&&labs[i-1]||fm(L)}</text>`}});return o}
+ const zt=-5.33-.2;
+ s+=chainH([-4.61,0.51,10.25,20.0],zt-.8,[-3.95-.35,zt-.1,zt-.1,-3.26-.35]);
+ s+=chainH([-4.61,20.0],zt-1.5,[zt-.8,zt-.8],['24.61 overall (interior)']);
+ const zb=1.4;
+ s+=chainH([-3.85,10.17,10.37,19.9,25.2],zb+.8,[zb+.1,zb+.1,zb+.1,zb+.1,zb+.1],[null,null,null,'5.30 office']);
+ s+=chainV([-3.95,1.2],-4.61-1.2,-4.61-.35);
+ s+=chainV([-5.33,1.2],8.9,null);
+ s+=chainV([-3.26,1.2],18.4,null);
+ s+=chainV([-3.26,-1.32],10.27,null,['1.94']);
+ // numbers
+ ART.forEach(a=>{const [px,pz]=a.pos,[nx,nz]=a.n;const off=a.kind==='sculpture'?Math.max(.16,a.w/2)+.32:(a.kind==='framed'?.42:.5);
+  let cx=px+nx*off, cz=pz+nz*off;
+  s+=`<g class="pl-num" data-i="${a.i}"><circle cx="${f(cx)}" cy="${f(cz)}" r=".23"/><text x="${f(cx)}" y="${f(cz)}" style="font-size:.24px">${a.i+1}</text></g>`;});
+ if(opt&&opt.live) s+=`<g id="${opt.live}"><path d="" fill="rgba(17,17,17,.12)" class="cone"/><circle r=".16" fill="#111" class="me"/></g>`;
+ // scale bar + title block
+ const sx=BB.x0, sy=BB.z1+2.5;
+ for(let k=0;k<5;k++) s+=`<rect x="${f(sx+k)}" y="${f(sy)}" width="1" height=".12" fill="${k%2?'#fff':'#111'}" stroke="#111" stroke-width=".012"/>`;
+ [0,1,2,3,4,5].forEach(k=>{s+=`<text x="${f(sx+k)}" y="${f(sy+.38)}" font-size=".17" text-anchor="middle">${k}</text>`});
+ s+=`<text x="${f(sx+5.25)}" y="${f(sy+.12)}" font-size=".17">m</text>`;
+ const tx=BB.x1;s+=`<text x="${f(tx)}" y="${f(sy-.05)}" font-size=".3" text-anchor="end" font-style="italic" font-family="Instrument Serif,Georgia,serif">Ground floor plan</text><text x="${f(tx)}" y="${f(sy+.3)}" font-size=".16" text-anchor="end" fill="#444">Anat Ebgi, 372 Broadway, New York · source: LiDAR scan, November 14, 2026 · metres</text>`;
+ s+='</svg>';return s;
+}
+function bindPlan(el,onClick){
+ el.querySelectorAll('.pl-num').forEach(g=>{const i=+g.dataset.i;
+  g.addEventListener('click',e=>{e.stopPropagation();onClick(i)});
+  g.addEventListener('mouseenter',e=>{showTip(i,e);hilite(i)});
+  g.addEventListener('mousemove',e=>moveTip(e));
+  g.addEventListener('mouseleave',()=>{hideTip();hilite(-1)});});
+}
+const tip=$('#tip');
+function showTip(i,e){const a=ART[i];tip.innerHTML=`<img src="${a.thumb}" alt=""><b>${a.i+1}</b> <i class="it" style="font-size:14px">${esc(titleOf(a))}</i>, ${esc(a.year)}`;tip.style.display='block';moveTip(e)}
+function moveTip(e){tip.style.left=Math.min(innerWidth-160,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-150)+'px'}
+function hideTip(){tip.style.display='none'}
+
+/* ---------- landing ---------- */
+$('#plan-land').innerHTML=planSVG();
+bindPlan($('#plan-land'),i=>{closeInfo();openTour(i)});
+$('#checklist').innerHTML=ART.map(a=>`<li data-i="${a.i}"><span class="n">${a.i+1}</span><img src="${a.thumb}" alt="" loading="lazy"><span><span class="t">${esc(titleOf(a))}</span>, ${esc(a.year)}<br><span class="s">${esc(kindLabel(a))} · ${esc(a.size.split(' (')[0].split(';')[0])}</span></span></li>`).join('');
+document.querySelectorAll('#checklist li').forEach(li=>li.addEventListener('click',()=>{closeInfo();openTour(+li.dataset.i)}));
+document.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>{closeInfo();if(+b.dataset.enter===1)openTour(1)}));
+function openInfo(sec){stopPlay();$('#info').classList.add('on');const el=sec&&sec!=='about'&&document.getElementById(sec);$('#info').scrollTop=0;if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),0);history.replaceState(null,'','#'+(sec||'about'))}
+function closeInfo(){if(!$('#info').classList.contains('on'))return;$('#info').classList.remove('on');history.replaceState(null,'',location.pathname);$('#c')&&$('#c').focus();needs=true}
+document.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click',()=>openInfo(b.dataset.info)));
+$('#iclose').onclick=closeInfo;
+function hideWelcome(){const w=$('#welcome');if(w&&!w.classList.contains('off')){w.classList.add('off');const h=$('#hint');h.style.opacity=1;setTimeout(()=>{h.style.opacity=0},4500)}}
+
+/* ---------- 3D ---------- */
+const isPhone=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+let renderer,scene,camera,composer,clock,built=false;
+const pickables=[],fixtures=[],ceilings=[],segs=[],circles=[];
+let yaw=0,pitch=0,mode='walk',cur=-1,panelOn=false,playing=false,playT=null,tween=null,hiliteBox,hiliteRing;
+const EYE=1.6, keys={};
+
+function openTour(i){
+ $('#tour').classList.add('on');document.body.style.overflow='hidden';
+ if(!built){build();}
+ resize();
+ if(i>=0){hideWelcome();setTimeout(()=>goTo(i,true),built?50:400)} else if(cur<0) startView();
+ if(i>=0)history.replaceState(null,'','#tour-'+(i+1));
+ $('#c').focus();
+}
+function closeTour(){openInfo('about')}
+
+let needs=true;
+function texLoad(url,srgb=true){const t=new THREE.TextureLoader().load(url,()=>{needs=true;if(renderer)renderer.shadowMap.needsUpdate=true});if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+
+/* ---------- sculpture kit ---------- */
+let M={};
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function tubeV(pts,rf,mat,seg=64,rad=12){
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+ const g=new THREE.TubeGeometry(curve,seg,1,rad,false);const pos=g.attributes.position;const c=new THREE.Vector3(),v=new THREE.Vector3();
+ for(let i=0;i<=seg;i++){curve.getPointAt(i/seg,c);const r=typeof rf==='function'?rf(i/seg):rf;
+  for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;v.fromBufferAttribute(pos,k).sub(c).multiplyScalar(r).add(c);pos.setXYZ(k,v.x,v.y,v.z)}}
+ g.computeVertexNormals();return mesh(g,mat);
+}
+function lump(r,sx,sy,sz,mat,seed=1,amp=.12,det=3){const g=new THREE.IcosahedronGeometry(r,det);const p=g.attributes.position,v=new THREE.Vector3();const R=rnd(seed*97+5);
+ const ph=[R()*6,R()*6,R()*6,R()*6];
+ for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k);const n=v.clone().normalize();
+  const d=1+amp*(Math.sin(n.x*5+ph[0])*Math.sin(n.y*4+ph[1])+.6*Math.sin(n.z*7+ph[2])*Math.sin(n.x*6+ph[3]));v.multiplyScalar(d);p.setXYZ(k,v.x*sx,v.y*sy,v.z*sz)}
+ g.computeVertexNormals();return mesh(g,mat);}
+function lathe(prof,mat,seg=28){const g=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),seg);return mesh(g,mat)}
+function mesh(g,mat){const m=new THREE.Mesh(g,mat);m.castShadow=!isPhone;m.receiveShadow=!isPhone;return m}
+const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
+const beads=(a,b,n,base)=>t=>base+a*Math.pow(Math.abs(Math.sin(t*n*Math.PI)),3)+b;
+function stalk(g,x,z,hgt,seed,opt={}){ // drooping bronze stalk
+ const R=rnd(seed);const bend=opt.bend??.25, dir=opt.dir??1;
+ const pts=[[x,0.05,z],[x+(R()-.5)*.04,hgt*.35,z+(R()-.5)*.04],[x+(R()-.5)*.06,hgt*.7,z],[x+dir*bend*.2,hgt*.95,z],[x+dir*bend*.55,hgt*1.0,z+(R()-.5)*.05],[x+dir*bend*.85,hgt*.9,z]];
+ g.add(tubeV(pts,beads(.006,0,opt.nb??9,opt.r??.016),M.patina,90,10));
+ if(opt.foot!==false){const fr=(opt.foot??.1)*.72;g.add(at(lump(fr,1,1.35,1,M.patina,seed),x,fr*1.1,z));}
+ const end=pts[pts.length-1];g.add(at(lump((opt.pod??.07)*.75,.8,1.35,.8,M.patina,seed+3),end[0],end[1]-.035,end[2]));
+ return pts;
+}
+const BUILD={
+ propagate(g){
+  const base=lump(.5,1,.07,.66,M.patina,11,.08,4);base.position.y=.025;g.add(base);
+  [[-.25,.12,.09,.13],[-.05,-.05,.07,.12],[.1,.18,.1,.16],[-.3,-.15,.05,.08]].forEach(([x,z,r,h])=>{const c=lathe([[0,0],[r,0],[r*.6,h*.5],[r*.15,h],[0,h]],M.patina,14);c.position.set(x,.035,z);g.add(c)});
+  const sx=.25,sz=-.12;
+  g.add(tubeV([[sx,.03,sz],[sx-.01,.35,sz],[sx+.01,.65,sz+.01],[sx-.02,.95,sz]],beads(.03,0,5,.035),M.patina,80,12));
+  const body=[[sx-.02,.95,sz],[sx-.12,1.15,sz+.06],[sx+.02,1.35,sz-.02],[sx-.1,1.55,sz+.06],[sx-.02,1.72,sz],[sx-.12,1.85,sz-.05],[sx-.05,1.9,sz+.04]];
+  g.add(tubeV(body,t=>.05+.05*Math.pow(Math.sin(t*Math.PI*4),2),M.patina,90,14));
+  [[1,.11],[3,.1],[5,.07]].forEach(([k,r],j)=>g.add(at(lump(r,1,1.1,.9,M.patina,20+j),...body[k])));
+  g.add(tubeV([[sx-.08,1.22,sz+.04],[sx-.1,1.18,sz+.22],[sx-.05,1.02,sz+.5],[sx,.78,sz+.62],[sx-.02,.56,sz+.5],[sx-.04,.6,sz+.26],[sx-.02,.8,sz+.06]],beads(.016,0,14,.024),M.patina,140,10));
+  g.add(at(lump(.06,1,.8,1,M.patina,31),sx-.05,1.95,sz+.04));
+ },
+ sow(g){
+  g.add(at(lump(.23,1,1,1,M.patina,41,.05,4),0,.23,0));
+  g.add(tubeV([[0,.44,0],[.05,.8,.02],[-.06,1.1,0],[.07,1.38,.03],[.01,1.62,0],[-.17,1.7,.02],[-.3,1.56,0],[-.3,1.35,.03]],t=>.014-.006*t,M.bronze,140,8));
+  g.add(at(lump(.035,1,1.2,1,M.patina,44),-.3,1.33,.03));
+ },
+ corner(g){ // local frame: group at pos
+  stalk(g,.06,-.12,1.62,51,{bend:.05,r:.026,nb:6,foot:.16,pod:.06});
+  for(let k=0;k<3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.04,.012,8,16),M.patina);t.position.set(.06,1.25+k*.03,-.12);t.rotation.x=Math.PI/2;t.castShadow=!isPhone;g.add(t)}
+  g.add(at(lump(.05,1,1,1,M.patina,52),.06,1.52,-.12));g.add(at(lump(.04,1,1,1,M.patina,53),.06,1.6,-.12));
+  for(let k=0;k<6;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.055,.022,8,18),M.patina);t.position.set(-.22+k*.045,.07+.03*Math.sin(k),.02+.03*Math.cos(k*2));t.rotation.set(k*.6,k*.9,0);t.castShadow=!isPhone;g.add(t)}
+  // Seed Pod (Untitled), short pod in front of the convex corner
+  const px=-.82,pz=1.5;g.add(at(lump(.08,1,1.6,1,M.patina,55),px,.12,pz));
+  g.add(tubeV([[px,.2,pz],[px+.01,.35,pz],[px-.01,.5,pz+.01],[px+.03,.56,pz]],.01,M.patina,30,8));
+  g.add(at(lump(.025,1.3,.8,1,M.patina,56),px+.04,.57,pz));
+ },
+ field(g){
+  stalk(g,-.55,.15,1.55,61,{bend:.3,dir:1,foot:.12,pod:.08});
+  stalk(g,.35,-.15,1.7,62,{bend:.35,dir:-1,foot:.13,pod:.07,r:.026});
+  const p=stalk(g,.55,.2,1.82,63,{bend:.12,dir:1,foot:.15,pod:.06,r:.028,nb:5});
+  for(let k=0;k<3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.04,.01,8,14),M.patina);t.position.set(.55,.9+k*.32,.2);t.rotation.x=Math.PI/2;g.add(t)}
+  g.add(at(lump(.09,.8,1.6,.7,M.patina,64),.33,1.42,-.12));
+  g.add(tubeV([[.3,1.3,-.15],[.45,1.7,-.1],[.62,1.75,0],[.66,1.6,.05]],.007,M.bronze,40,6));
+  // pale stoneware vessels with twig stems
+  g.add(tubeV([[-.42,.02,.48],[-.42,.18,.5],[-.4,.3,.45],[-.33,.33,.42]],t=>.05-.025*t,M.ceramic,40,12));
+  [[-.15,-.1,.3],[.08,.55,.28]].forEach(([x,z,h],j)=>{g.add(at(lathe([[0,0],[.06,0],[.07,h*.3],[.045,h*.75],[.02,h],[0,h]],M.ceramic),x,0,z));
+   g.add(tubeV([[x,h-.02,z],[x+.02,h+.2,z],[x+.06,h+.38,z+.02]],.004,M.twig,20,5))});
+  [[-.2,-.42,.14],[.15,-.36,.11],[.7,-.08,.1]].forEach(([x,z,r],j)=>g.add(at(lump(r,1.2,.7,1,M.stone,70+j,.22,2),x,r*.6,z)));
+ },
+ vessel(g){
+  g.add(lathe([[0,0],[.07,0],[.1,.08],[.08,.22],[.04,.33],[.015,.37],[0,.37]],M.ceramic));
+  g.add(tubeV([[.01,.36,0],[.03,.5,.01],[.0,.62,.02],[-.04,.68,0]],.004,M.twig,24,5));
+ },
+ tangle(g){
+  const R=rnd(81),pts=[];for(let k=0;k<26;k++)pts.push([(R()-.5)*.55,.04+R()*.42,(R()-.5)*.4]);
+  g.add(tubeV(pts,.009,M.cord,300,6));
+  const s1=mesh(new THREE.BoxGeometry(.32,.05,.24),M.patina);s1.position.set(.18,.12,.05);s1.rotation.set(.2,.4,.6);g.add(s1);
+  const s2=mesh(new THREE.BoxGeometry(.26,.05,.2),M.patina);s2.position.set(.05,.05,.08);s2.rotation.set(0,.4,0);g.add(s2);
+  const tr=lathe([[0,0],[.02,0],[.025,.18],[.05,.3],[.12,.38],[.11,.39],[0,.36]],M.patina,24);tr.rotation.set(Math.PI/2.2,0,.5);tr.position.set(.05,.1,.25);g.add(tr);
+ },
+ wallpod(g){ // local: z outward from wall
+  const p=lump(.12,1,1.25,.35,M.patina,91,.1,4);p.position.set(0,1.72,.05);g.add(p);
+  g.add(tubeV([[.05,1.55,.05],[.1,1.3,.03],[.13,1.1,.03],[.05,.9,.03]],.007,M.bronze,40,6));
+  g.add(at(lump(.035,1.2,.9,.8,M.patina,92),.04,.87,.04));
+ },
+ branch(g){
+  g.add(at(lump(.11,1.2,.8,.9,M.patina,101,.15),0,.09,0));g.add(at(lump(.08,1.1,.9,1,M.patina,102,.15),.17,.07,.04));g.add(at(lump(.06,1,.9,1,M.patina,103),.3,.05,.06));
+  g.add(tubeV([[-.02,.14,0],[.03,.5,0],[-.02,.9,.02],[.04,1.25,0],[.02,1.42,.01]],t=>.014-.008*t,M.twig,50,7));
+  [[.45,.08,.18],[.75,-.07,.2],[1.0,.06,.15],[1.15,-.05,.12]].forEach(([y,dx,l])=>g.add(tubeV([[0,y,0],[dx*.5,y+l*.5,.01],[dx,y+l,.02]],.005,M.twig,12,5)));
+ },
+};
+
+function build(){
+ built=true;
+ const cv=$('#c');
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isPhone,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,isPhone?1.5:2));
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.shadowMap.enabled=!isPhone;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ scene=new THREE.Scene();scene.background=new THREE.Color('#e6e6e4');
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+ scene.environmentIntensity=isPhone?0.55:0.38;
+ if(!isPhone) scene.fog=new THREE.Fog('#e6e6e4',9,34);
+ camera=new THREE.PerspectiveCamera(62,1,0.05,200);camera.rotation.order='YXZ';
+ scene.add(new THREE.HemisphereLight('#ffffff','#a8977e',isPhone?.75:.42));
+ RectAreaLightUniformsLib.init();
+
+ const pt=texLoad('patina.jpg');pt.wrapS=pt.wrapT=THREE.RepeatWrapping;pt.repeat.set(2,2);
+ const ce=texLoad('ceramic.jpg');ce.wrapS=ce.wrapT=THREE.RepeatWrapping;
+ M={patina:new THREE.MeshStandardMaterial({map:pt,roughness:.62,metalness:.35,color:'#ffffff'}),
+  bronze:new THREE.MeshStandardMaterial({color:'#3f4a44',roughness:.5,metalness:.6}),
+  ceramic:new THREE.MeshStandardMaterial({map:ce,roughness:.78,color:'#ffffff'}),
+  stone:new THREE.MeshStandardMaterial({color:'#cdb894',roughness:.96,flatShading:true}),
+  twig:new THREE.MeshStandardMaterial({color:'#b8b0a2',roughness:.85}),
+  cord:new THREE.MeshStandardMaterial({color:'#c7b898',roughness:.95})};
+
+ // floor
+ const fs=new THREE.Shape(S.floor.map(p=>new THREE.Vector2(p[0],-p[1])));
+ const fg=new THREE.ShapeGeometry(fs);fg.rotateX(-Math.PI/2);
+ const pos=fg.attributes.position,uv=fg.attributes.uv;for(let k=0;k<pos.count;k++)uv.setXY(k,pos.getX(k)/4.2,pos.getZ(k)/4.2);
+ const ct=texLoad('concrete.jpg'),cr=texLoad('concrete-rough.jpg',false);[ct,cr].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});
+ const floor=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:ct,roughnessMap:cr,roughness:.85,metalness:0,color:'#ffffff',envMapIntensity:1}));
+ floor.receiveShadow=true;floor.name='floor';scene.add(floor);
+ // ceiling
+ {const q=[[BB.x0-.3,BB.z0-.3],[BB.x1+.3,BB.z0-.3],[BB.x1+.3,BB.z1+.3],[BB.x0-.3,BB.z1+.3]];
+  const sh=new THREE.Shape(q.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#ecebe8',roughness:.96}));m.position.y=S.H;m.receiveShadow=true;scene.add(m);ceilings.push(m)}
+ // walls
+ const wm=new THREE.MeshStandardMaterial({color:'#efeeeb',roughness:.94,metalness:0});
+ const gapM=new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.9});
+ const box=(L,h,t,cx,cy,cz,ang,mat,cast=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(L,h,t),mat);m.position.set(cx,cy,cz);m.rotation.y=ang;m.castShadow=cast&&!isPhone;m.receiveShadow=true;scene.add(m);return m};
+ S.walls.forEach(w=>{const [ax,az]=w.a,[bx,bz]=w.b;let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);dx/=L;dz/=L;
+  let nx=-dz,nz=dx;if(nx*w.out[0]+nz*w.out[1]<0){nx=-nx;nz=-nz}
+  const ang=-Math.atan2(dz,dx), mx=(ax+bx)/2, mz=(az+bz)/2;
+  const part=w.id[0]==='P';
+  if(w.id==='W3'){ // entrance wall with door opening
+   const d=S.door;const z0=Math.min(az,bz),z1=Math.max(az,bz);
+   box(w.t,w.h,d.z0-z0,ax-w.t/2,w.h/2,(z0+d.z0)/2,0,wm);
+   box(w.t,w.h-d.h,d.z1-d.z0,ax-w.t/2,d.h+(w.h-d.h)/2,(d.z0+d.z1)/2,0,wm);
+   const gl=new THREE.Mesh(new THREE.PlaneGeometry(d.z1-d.z0,d.h),new THREE.MeshStandardMaterial({color:'#1d252b',roughness:.08,metalness:.4}));gl.rotation.y=Math.PI/2;gl.position.set(ax-.12,d.h/2,(d.z0+d.z1)/2);scene.add(gl);
+   const fr=new THREE.MeshStandardMaterial({color:'#2e3133',metalness:.7,roughness:.35});
+   [d.z0+.03,(d.z0+d.z1)/2,d.z1-.03].forEach(z=>box(.06,d.h,.06,ax-.1,d.h/2,z,0,fr,false));box(.06,.06,d.z1-d.z0,ax-.1,d.h-.03,(d.z0+d.z1)/2,0,fr,false);
+   segs.push({ax:ax-.1,az:z0,bx:bx-.1,bz:z1,r:.1});return;}
+  const c=part?{x:mx+nx*w.t/2,z:mz+nz*w.t/2}:{x:mx+nx*w.t/2,z:mz+nz*w.t/2};
+  box(L+(part?0:.02),w.h,w.t,c.x,w.h/2,c.z,ang,wm,true);
+  if(!part){box(L,0.02,0.012,mx-nx*0.004,0.01,mz-nz*0.004,ang,gapM,false);segs.push({ax:ax+nx*w.t/2,az:az+nz*w.t/2,bx:bx+nx*w.t/2,bz:bz+nz*w.t/2,r:w.t/2})}
+  else{[[0,-.004],[w.t,.004]].forEach(([o,e])=>box(L,0.02,0.012,mx+nx*(o+e),0.01,mz+nz*(o+e),ang,gapM,false));segs.push({ax:ax+nx*w.t/2,az:az+nz*w.t/2,bx:bx+nx*w.t/2,bz:bz+nz*w.t/2,r:w.t/2})}
+ });
+ // storefront window bay: ledge, glazing, header, mullions
+ {const g=S.glaze,x=g.a[0],z0=g.b[1],z1=g.a[1],L=z1-z0,zm=(z0+z1)/2;
+  box(-3.85-x,g.sill,L,(x-3.85)/2,g.sill/2,zm,0,wm,true);
+  box(.2,S.H-g.head,L+.4,x-.1,g.head+(S.H-g.head)/2,zm,0,wm,true);
+  const pane=new THREE.Mesh(new THREE.PlaneGeometry(L,g.head-g.sill),new THREE.MeshStandardMaterial({color:'#18222b',roughness:.06,metalness:.5,envMapIntensity:1.4}));pane.rotation.y=Math.PI/2;pane.position.set(x-.05,(g.sill+g.head)/2,zm);scene.add(pane);
+  const mull=new THREE.MeshStandardMaterial({color:'#f1f0ec',roughness:.6});
+  [z0+.06,z0+L/3,z0+2*L/3,z1-.06].forEach(z=>box(.16,g.head-g.sill,.12,x-.02,(g.sill+g.head)/2,z,0,mull,false));
+  box(.16,.08,L,x-.02,g.sill+(g.head-g.sill)*.52,zm,0,mull,false);
+  segs.push({ax:-3.85,az:z0,bx:-3.85,bz:z1,r:.05});
+  const rl=new THREE.RectAreaLight('#dfe6f2',isPhone?0:1.2,L,g.head-g.sill);rl.position.set(x+.02,(g.sill+g.head)/2,zm);rl.lookAt(x+5,(g.sill+g.head)/2,zm);scene.add(rl);}
+ // title wall vinyl
+ {const lc=document.createElement('canvas');lc.width=1024;lc.height=360;const x=lc.getContext('2d');x.clearRect(0,0,1024,360);x.fillStyle='#1d2422';x.textAlign='center';
+  x.font='500 128px Inter Tight, Helvetica, Arial';x.fillText('Meeson Pae',512,150);x.font='italic 132px Inter Tight, Helvetica, Arial';x.fillText('Seed Memory',512,300);
+  const t=new THREE.CanvasTexture(lc);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.28),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6}));m.position.set(S.sign[0],1.95,S.sign[1]-.003);m.rotation.y=Math.PI;scene.add(m);}
+ // office furniture from the scan (simple blocks)
+ {const om={table:new THREE.MeshStandardMaterial({color:'#8a6a4a',roughness:.7}),chair:new THREE.MeshStandardMaterial({color:'#4a4a4a',roughness:.8}),storage:new THREE.MeshStandardMaterial({color:'#9c7650',roughness:.7})};
+  S.objects.forEach(o=>{const h=o.k==='table'?.76:(o.k==='chair'?.46:o.d[1]);const m=box(o.d[0],o.k==='table'?.05:h,o.d[2],o.c[0],o.k==='table'?.74:h/2,o.c[1],-o.r*Math.PI/180,om[o.k],false);
+   if(o.k==='table')[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{const r=-o.r*Math.PI/180,lx=u*(o.d[0]/2-.06),lz=v*(o.d[2]/2-.06);box(.04,.72,.04,o.c[0]+lx*Math.cos(r)+lz*Math.sin(r),.36,o.c[1]-lx*Math.sin(r)+lz*Math.cos(r),r,om.table,false)});
+   circles.push({x:o.c[0],z:o.c[1],r:Math.max(o.d[0],o.d[2])/2})});}
+
+ // linear LED pendants, as in the photos, with area lights for the wash
+ const ledM=new THREE.MeshBasicMaterial({color:'#ffffff'}),houseM=new THREE.MeshStandardMaterial({color:'#f2f2f0',roughness:.5}),cable=new THREE.MeshBasicMaterial({color:'#9a9a9a'});
+ const runs=[[-3.4,9.9,-3.6],[-3.4,9.9,-.15],[10.6,19.5,-2.25],[10.6,19.5,.2]];
+ const hy=4.05;
+ runs.forEach(([x0,x1,z],k)=>{const L=x1-x0,mx=(x0+x1)/2;const grp=new THREE.Group();scene.add(grp);fixtures.push(grp);
+  const hb=new THREE.Mesh(new THREE.BoxGeometry(L,.07,.07),houseM);hb.position.set(mx,hy,z);grp.add(hb);
+  const ld=new THREE.Mesh(new THREE.PlaneGeometry(L-.04,.05),ledM);ld.rotation.x=Math.PI/2;ld.position.set(mx,hy-.036,z);grp.add(ld);
+  for(let c=0;c<=Math.round(L/3);c++){const cx=x0+.2+(L-.4)*c/Math.round(L/3);const cb=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,S.H-hy,4),cable);cb.position.set(cx,(S.H+hy)/2,z);grp.add(cb)}
+  const ra=new THREE.RectAreaLight('#fff9f0',isPhone?7:5.2,L,.25);ra.position.set(mx,hy-.05,z);ra.lookAt(mx,0,z);scene.add(ra);
+  const up=new THREE.RectAreaLight('#ffffff',isPhone?1.2:1.0,L,.25);up.position.set(mx,hy+.05,z);up.lookAt(mx,S.H+5,z);scene.add(up);
+ });
+
+ // works
+ const sideM=new THREE.MeshStandardMaterial({color:'#e9e7e1',roughness:.8});
+ const revM=new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.9});
+ const woodM=new THREE.MeshStandardMaterial({color:'#2b2119',roughness:.6});
+ let shadowBudget=isPhone?0:7;
+ ART.forEach(a=>{
+  const [px,pz]=a.pos,[nx,nz]=a.n,ang=Math.atan2(nx,nz);
+  const tagPick=o=>{o.traverse(m=>{if(m.isMesh){m.userData.i=a.i;pickables.push(m)}})};
+  if(a.kind==='sculpture'){
+   const g=new THREE.Group();g.position.set(px,0,pz);scene.add(g);BUILD[a.key](g);tagPick(g);
+   circles.push({x:px,z:pz,r:Math.max(.25,a.w/2)});
+   if(a.key==='corner')circles.push({x:px-.82,z:pz+1.5,r:.18});
+   a.depth=0;a.face=g;
+  }else if(a.kind==='wall'){
+   const g=new THREE.Group();g.position.set(px,0,pz);g.rotation.y=ang;scene.add(g);BUILD.wallpod(g);tagPick(g);a.depth=.12;a.face=g;
+  }else{
+   const g=new THREE.Group();g.position.set(px,a.cy,pz);g.rotation.y=ang;scene.add(g);
+   const D=a.kind==='framed'?0.065:0.04;
+   const rv=new THREE.Mesh(new THREE.BoxGeometry(a.w-.02,a.h-.02,.012),revM);rv.position.z=.006;g.add(rv);
+   const panels=a.kind==='triptych'?[['rel1',-1],['rel2',0],['rel3',1]]:[[a.key,0]];
+   const pw=a.kind==='triptych'?1.5:a.w, gap=a.kind==='triptych'?(a.w-4.5)/2:0;
+   panels.forEach(([k,o])=>{const x=o*(pw+gap);
+    if(a.kind==='framed'){
+     const fr=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,D),woodM);fr.position.set(x,0,.012+D/2);fr.castShadow=fr.receiveShadow=!isPhone;g.add(fr);
+     const inset=new THREE.Mesh(new THREE.BoxGeometry(a.w-.05,a.h-.05,.01),revM);inset.position.set(x,0,.012+D+.0005);g.add(inset);
+     const fc=new THREE.Mesh(new THREE.PlaneGeometry(a.w-.075,a.h-.075),new THREE.MeshStandardMaterial({map:texLoad('art/'+k+'.jpg'),roughness:.75}));fc.position.set(x,0,.012+D+.0068);g.add(fc);tagPick(fc);
+    }else{
+     const cvx=new THREE.Mesh(new THREE.BoxGeometry(pw,a.h,D),sideM);cvx.position.set(x,0,.012+D/2);cvx.castShadow=cvx.receiveShadow=!isPhone;g.add(cvx);
+     const fc=new THREE.Mesh(new THREE.PlaneGeometry(pw,a.h),new THREE.MeshStandardMaterial({map:texLoad('art/'+k+'.jpg'),roughness:.74}));fc.position.set(x,0,.012+D+.0006);g.add(fc);tagPick(fc);
+    }});
+   a.depth=.012+D;a.face=g;
+   // wall label
+   const lc=document.createElement('canvas');lc.width=512;lc.height=300;const x=lc.getContext('2d');
+   x.fillStyle='#fbfbf9';x.fillRect(0,0,512,300);x.fillStyle='#111';
+   x.font='500 34px Inter Tight, Helvetica, Arial';x.fillText(ARTIST,28,62);
+   const tt=a.title.replace('Seed Memory ','').replace(/[()]/g,'');x.font='italic 40px Instrument Serif, Georgia, serif';x.fillText((a.title.startsWith('Seed Memory')?'Seed Memory ('+tt+')':a.title).slice(0,28)+', '+a.year,28,118);
+   x.font='26px Inter Tight, Helvetica, Arial';x.fillStyle='#333';x.fillText(a.medium,28,170);x.fillText(a.size.split(' (')[0].split(',')[0],28,210);
+   x.fillStyle='#888';x.font='22px Inter Tight, Helvetica, Arial';x.fillText(a.num,28,262);
+   const lt=new THREE.CanvasTexture(lc);lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
+   const lab=new THREE.Mesh(new THREE.PlaneGeometry(.17,.1),new THREE.MeshStandardMaterial({map:lt,roughness:.9}));
+   const rx=nz,rz=-nx,lo=a.w/2+(a.w<.4?.14:.25);
+   if(a.key!=='small2'){lab.position.set(px+rx*lo+nx*.004,1.42,pz+rz*lo+nz*.004);lab.rotation.y=ang;scene.add(lab);}
+  }
+  // light: concealed spot from the ceiling toward each work
+  const tall=Math.max(a.h,.5),off=isSculpt(a)?0:1.6;
+  const L=isSculpt(a)?new THREE.Vector3(px+nx*1.6-.5,S.H-.25,pz+nz*1.6):new THREE.Vector3(px+nx*off,S.H-.25,pz+nz*off);
+  const T=isSculpt(a)?new THREE.Vector3(px,a.cy,pz):new THREE.Vector3(px+nx*.03,a.cy,pz+nz*.03);
+  const dist=L.distanceTo(T);
+  const sp=new THREE.SpotLight('#fff4e2',(isSculpt(a)?30:26)*Math.pow(dist/2.6,2),0,Math.min(.9,Math.atan((Math.max(a.w,tall)*.7+.3)/dist)),.55,2);
+  sp.position.copy(L);sp.target.position.copy(T);
+  const wantShadow=['propagate','sow','field','corner','branch','release','stimuli'].includes(a.key);
+  if(wantShadow&&shadowBudget>0){shadowBudget--;sp.castShadow=true;sp.shadow.mapSize.set(2048,2048);sp.shadow.bias=-.0003;sp.shadow.normalBias=.01;sp.shadow.radius=3;sp.shadow.camera.near=.3;sp.shadow.camera.far=12}
+  scene.add(sp,sp.target);
+ });
+ hiliteBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:'#111'}));hiliteBox.visible=false;scene.add(hiliteBox);
+ hiliteRing=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:'#111'}));hiliteRing.rotation.x=-Math.PI/2;hiliteRing.visible=false;scene.add(hiliteRing);
+
+ if(!isPhone){
+  composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+  const gtao=new GTAOPass(scene,camera,innerWidth,innerHeight);
+  gtao.updateGtaoMaterial({radius:.4,distanceExponent:1.6,thickness:1.2,scale:1.25,samples:16});
+  gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
+  composer.addPass(gtao);composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null},strength:{value:.2}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform sampler2D tDiffuse;uniform float strength;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 d=vUv-.5;c.rgb*=1.-strength*smoothstep(.35,1.,dot(d,d)*2.);gl_FragColor=c;}'}));
+ }
+ clock=new THREE.Clock();
+ renderer.shadowMap.needsUpdate=true;
+ startView();
+ setTimeout(()=>{$('#loading').style.display='none'},300);
+ bindInput();buildUI();
+ renderer.setAnimationLoop(loop);
+}
+function startView(){camera.position.set(-3.0,EYE,0.35);yaw=-Math.PI/2+.12;pitch=-0.03;cur=-1;updateCur();needs=true}
+function stepInside(){hideWelcome();const tx=3.0,tz=-0.7;const dx=12-tx,dz=-2.2-tz;flyTo(tx,tz,EYE,Math.atan2(-dx,-dz),-0.02,2.2)}
+
+/* ---------- collision ---------- */
+function inFloor(x,z){let c=false;const p=S.floor;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,zi]=p[i],[xj,zj]=p[j];if(((zi>z)!=(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c}
+function segDist(px,pz,s){const dx=s.bx-s.ax,dz=s.bz-s.az,l2=dx*dx+dz*dz;let t=((px-s.ax)*dx+(pz-s.az)*dz)/l2;t=Math.max(0,Math.min(1,t));const qx=s.ax+dx*t,qz=s.az+dz*t;return [Math.hypot(px-qx,pz-qz),qx,qz]}
+function free(x,z,r=.3){if(x<-3.85+r)return false;if(!inFloor(x,z))return false;for(const s of segs){if(segDist(x,z,s)[0]<s.r+r)return false}for(const c of circles){if(Math.hypot(x-c.x,z-c.z)<c.r+r*.7)return false}return true}
+function tryMove(dx,dz){const p=camera.position;if(free(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz}else if(free(p.x+dx,p.z)){p.x+=dx}else if(free(p.x,p.z+dz)){p.z+=dz}}
+function clearLine(x0,z0,x1,z1){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.1);for(let k=1;k<=n;k++){const t=k/n;if(!free(x0+(x1-x0)*t,z0+(z1-z0)*t,.2))return false}return true}
+
+/* ---------- navigation ---------- */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function flyTo(x,z,y,yw,pt,dur=1.2,done){
+ if(mode==='top')setTop(false);
+ let dy=yw-yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+ tween={t0:performance.now(),t:0,dur,f:{x:camera.position.x,z:camera.position.z,y:camera.position.y,yaw,pitch},to:{x,z,y,yaw:yaw+dy,pitch:pt},done};
+}
+function viewSpot(a){
+ const vf=THREE.MathUtils.degToRad(camera.fov), hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+ const h=isSculpt(a)?a.h*1.1:a.h, w=isSculpt(a)?a.w*1.3:a.w;
+ let d=Math.max(h/(2*Math.tan(vf/2)),w/(2*Math.tan(hf/2)))*1.35+.15+(isSculpt(a)?a.w*.3:0);d=Math.max(isSculpt(a)?1.5:1.3,Math.min(d,6.5));
+ const [px,pz]=a.pos,[nx,nz]=a.n;const ln=Math.hypot(nx,nz),ux=nx/ln,uz=nz/ln;
+ const st=isSculpt(a)?Math.max(.35,a.w/2+.2):.5;
+ while(d>.9&&!(free(px+ux*d,pz+uz*d)&&clearLine(px+ux*st,pz+uz*st,px+ux*d,pz+uz*d)))d-=.1;
+ return d;
+}
+function goTo(i,instant){
+ i=(i+N)%N;cur=i;const a=ART[i];const d=viewSpot(a);a.vd=d;
+ const [px,pz]=a.pos,[nx,nz]=a.n;const ln=Math.hypot(nx,nz);const x=px+nx/ln*d,z=pz+nz/ln*d;
+ const vx=px-x,vz=pz-z,vy=a.cy-EYE;const yw=Math.atan2(-vx,-vz),pt=Math.atan2(vy,Math.hypot(vx,vz));
+ flyTo(x,z,EYE,yw,pt,instant?0.9:1.4);
+ updateCur();if(panelOn)fillPanel();
+}
+function walkTo(x,z){const p=camera.position;const dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);if(L<.2)return;
+ let t=1;while(t>0&&!free(p.x+dx*t,p.z+dz*t))t-=.05;if(t<=0)return;
+ flyTo(p.x+dx*t,p.z+dz*t,EYE,yaw,pitch,Math.min(2.2,.5+L*.18));}
+
+/* ---------- top view ---------- */
+function setTop(on){
+ mode=on?'top':'walk';$('#btop').classList.toggle('on',on);
+ ceilings.forEach(c=>c.visible=!on);fixtures.forEach(f=>f.visible=!on);
+ if(on){
+  stopPlay();tween=null;if(panelOn)togglePanel(false);
+  const w=GB.x1-GB.x0+2,h=GB.z1-GB.z0+2;const vf=THREE.MathUtils.degToRad(camera.fov);
+  camera.userData.fov=camera.fov;camera.fov=22;camera.updateProjectionMatrix();const vf2=THREE.MathUtils.degToRad(22);const H=Math.max(h/(2*Math.tan(vf2/2)),w/(2*Math.tan(vf2/2)*camera.aspect))*1.12;
+  camera.userData.walk={x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch};
+  camera.position.set((GB.x0+GB.x1)/2,H,(GB.z0+GB.z1)/2);yaw=0;pitch=-Math.PI/2;scene.fog=null;
+ }else{
+  if(camera.userData.fov){camera.fov=camera.userData.fov;camera.userData.fov=0;camera.updateProjectionMatrix()}const w=camera.userData.walk;if(w&&camera.position.y>6){camera.position.set(w.x,w.y,w.z);yaw=w.yaw;pitch=w.pitch}
+  if(!isPhone)scene.fog=new THREE.Fog('#e6e6e4',9,34);
+ }
+ needs=true;
+}
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(e){const r=$('#c').getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);return ray}
+function bindInput(){
+ const cv=$('#c');let down=null,moved=0,lastHover=-1;
+ cv.addEventListener('pointerdown',e=>{hideWelcome();down={x:e.clientX,y:e.clientY,yaw,pitch};moved=0;cv.setPointerCapture(e.pointerId)});
+ $('#wstep').onclick=stepInside;
+ cv.addEventListener('pointermove',e=>{
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+   if(mode==='walk'&&moved>4){tween=null;yaw=down.yaw+dx*.0042;pitch=Math.max(-1.2,Math.min(1.2,down.pitch+dy*.0042));needs=true;stopPlay()}}
+  else if(!isPhone){const r=pick(e);const h=r.intersectObjects(pickables)[0];const i=h?h.object.userData.i:-1;
+   if(i!==lastHover){lastHover=i;cv.style.cursor=i>=0?'pointer':'default';markPlan(i)}}
+ });
+ cv.addEventListener('pointerup',e=>{if(!down)return;const m=moved;down=null;if(m>6)return;
+  const r=pick(e);const h=r.intersectObjects(pickables)[0];
+  if(h&&mode==='walk'){stopPlay();goTo(h.object.userData.i);return}
+  const f=r.intersectObject(scene.getObjectByName('floor'))[0];
+  if(h&&mode==='top'&&(!f||h.distance<=f.distance+.01)){goTo(h.object.userData.i);return}
+  if(f){if(mode==='top'){if(free(f.point.x,f.point.z)){setTop(false);camera.position.set(f.point.x,EYE,f.point.z);pitch=-.02;needs=true}}
+   else{stopPlay();walkTo(f.point.x,f.point.z)}}
+ });
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(mode!=='walk')return;camera.fov=Math.max(28,Math.min(75,camera.fov+e.deltaY*.03));camera.updateProjectionMatrix();needs=true},{passive:false});
+ addEventListener('keydown',e=>{if($('#info').classList.contains('on')){if(e.key==='Escape')closeInfo();return}if(!/^(shift|meta|control|alt|tab)$/i.test(e.key))hideWelcome();if(e.target.isContentEditable||/TEXTAREA|INPUT/.test(e.target.tagName))return;
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===','){stopPlay();goTo(cur<0?0:cur-1)}if(e.key==='.'){stopPlay();goTo(cur+1)}
+  if(e.key==='Escape'){if(panelOn)togglePanel(false);else if($('#sheet').classList.contains('big'))enlarge(false);else if($('#sheet').classList.contains('on'))$('#sheet').classList.remove('on');else if(mode==='top')setTop(false);}
+  if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();});
+ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+ addEventListener('resize',resize);
+}
+function resize(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;applyOffset();
+ if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h)}needs=true}
+function applyOffset(){const w=innerWidth,h=innerHeight;
+ if(panelOn&&w>760){camera.setViewOffset(w,h,-190,0,w,h)}else if(panelOn){camera.setViewOffset(w,h,0,-h*.32,w,h)}else camera.clearViewOffset();camera.updateProjectionMatrix();}
+
+/* ---------- loop ---------- */
+function loop(){
+ const dt=Math.min(.05,clock.getDelta());
+ if(tween){tween.t=(performance.now()-tween.t0)/1000/tween.dur;const k=ease(Math.min(1,tween.t)),f=tween.f,t=tween.to;
+  camera.position.set(f.x+(t.x-f.x)*k,f.y+(t.y-f.y)*k,f.z+(t.z-f.z)*k);yaw=f.yaw+(t.yaw-f.yaw)*k;pitch=f.pitch+(t.pitch-f.pitch)*k;
+  if(tween.t>=1){const d=tween.done;tween=null;d&&d()}needs=true}
+ if(mode==='walk'){let f=0,s=0,tr=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)tr+=1;if(keys.arrowright)tr-=1;if(keys.q)tr+=1;if(keys.e)tr-=1;
+  if(f||s||tr){tween=null;stopPlay();yaw+=tr*dt*1.6;const sp=2.2*dt;const sx=-Math.sin(yaw),sz=-Math.cos(yaw);tryMove((sx*f+Math.cos(yaw)*s)*sp,(sz*f-Math.sin(yaw)*s)*sp);needs=true}}
+ camera.rotation.set(pitch,yaw,0);
+ if(needs){
+  if(mode==='walk'&&composer)composer.render();else renderer.render(scene,camera);
+  updateLive();needs=!!tween;
+ }
+}
+
+/* ---------- UI ---------- */
+function buildUI(){
+ $('#dots').innerHTML=ART.map(a=>`<i data-i="${a.i}" title="${a.i+1}"></i>`).join('');
+ document.querySelectorAll('#dots i').forEach(d=>d.onclick=()=>{stopPlay();goTo(+d.dataset.i)});
+ $('#prev').onclick=()=>{stopPlay();goTo(cur<0?N-1:cur-1)};$('#next').onclick=()=>{stopPlay();goTo(cur+1)};
+ $('#play').onclick=()=>playing?stopPlay():startPlay();
+ $('#blabel').onclick=()=>togglePanel(!panelOn);
+ $('#btop').onclick=()=>setTop(mode!=='top');
+ $('#bplan').onclick=()=>{$('#sheet').classList.toggle('on');$('#bplan').classList.toggle('on',$('#sheet').classList.contains('on'));needs=true};
+ $('#sclose').onclick=()=>{$('#sheet').classList.remove('on','big');$('#bplan').classList.remove('on')};
+ $('#senl').onclick=()=>enlarge(!$('#sheet').classList.contains('big'));
+ $('#plan-tour').innerHTML=planSVG({live:'live'});
+ bindPlan($('#plan-tour'),i=>{enlarge(false);stopPlay();goTo(i)});
+ {const sv=()=>$('#plan-tour svg');$('#plan-tour').addEventListener('click',e=>{if(e.target.closest('.pl-num'))return;const s=sv();if(!s)return;
+  const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
+  if(!free(q.x,q.y,.25))return;stopPlay();if($('#sheet').classList.contains('big'))enlarge(false);hideWelcome();cur=-1;updateCur();const p=camera.position,L=Math.hypot(q.x-p.x,q.y-p.y);
+  flyTo(q.x,q.y,EYE,mode==='top'?(camera.userData.walk?camera.userData.walk.yaw:yaw):yaw,-0.02,Math.min(2.2,.6+L*.15));needs=true});}
+ updateCur();
+}
+function enlarge(on){$('#sheet').classList.add('on');$('#sheet').classList.toggle('big',on);$('#senl').textContent=on?'Smaller':'Enlarge';needs=true}
+function updateCur(){
+ if(!$('#cur'))return;
+ document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===cur));
+ $('#cur').innerHTML=cur<0?'<span class="num">00 / '+N+'</span>Entrance':`<span class="num">${ART[cur].num} / ${N}</span><span class="it">${esc(titleOf(ART[cur]))}</span>`;
+ if(cur>=0)history.replaceState(null,'','#tour-'+(cur+1));
+}
+function startPlay(){playing=true;$('#play').textContent='Pause';$('#play').classList.add('on');const step=()=>{if(!playing)return;goTo(cur+1);playT=setTimeout(step,7000)};step()}
+function stopPlay(){if(!playing)return;playing=false;clearTimeout(playT);$('#play').textContent='Play';$('#play').classList.remove('on')}
+function togglePanel(on){if(document.documentElement.classList.contains('preview'))return;if(on!==false)hideWelcome();panelOn=on;if(on){if(cur<0)goTo(0);fillPanel()}$('#panel').classList.toggle('on',on);$('#blabel').classList.toggle('on',on);applyOffset();needs=true}
+function fillPanel(){
+ const a=ART[cur<0?0:cur];const pal=(PAL[a.key]||PAL.rel2&&a.kind==='triptych'&&PAL.rel2||[]).map(c=>`<span style="background:${c}" title="${c}"></span>`).join('');
+ const sc=isSculpt(a)||a.kind==='wall';
+ $('#panel').innerHTML=`<button class="x" aria-label="Close">&times;</button>
+ <div class="tl" style="color:#777">${a.num} / ${N} · ${esc(kindLabel(a))}</div>
+ <img src="${a.img}" alt="${esc(a.title)}">
+ ${sc?'<div class="cap">Installation photo. In the 3D room this piece is a stand-in modelled from the photo.</div>':`<img class="ph" src="${a.photo}" alt="" loading="lazy"><div class="cap">Installation photo</div>`}
+ <div class="a">${ARTIST}</div>
+ <div class="t" contenteditable="true" spellcheck="false">${esc(titleOf(a))}</div>
+ <div class="ym" contenteditable="true" spellcheck="false">${esc(ymOf(a))}</div>
+ <p class="d">${esc(a.desc)}</p>
+ <dl><dt>Size</dt><dd>${esc(a.size)}</dd>${a.inv?`<dt>Inventory</dt><dd>${esc(a.inv)}</dd>`:''}<dt>Title match</dt><dd>${esc(a.conf)}</dd><dt>Location</dt><dd>${esc(a.wall)}</dd><dt>Viewing distance</dt><dd>${(a.vd||viewSpot(a)).toFixed(1)} m</dd>${sc?'':`<dt>Centre height</dt><dd>${a.cy.toFixed(2)} m</dd>`}</dl>
+ ${pal?`<div class="pal">${pal}</div><div style="font-size:11px;color:#888">Palette from the photo</div>`:''}
+ <textarea placeholder="Notes (saved in this browser)">${esc(LS.get('n-'+a.key)||'')}</textarea>
+ <div class="lnk"><button data-a="view">View</button><button data-a="plan">On plan</button><button data-a="copy">Copy</button><a href="${INQ}" target="_blank" rel="noopener">Inquire ↗</a></div>
+ <p class="src">Description written from the installation photo. Title, year and medium are editable here; edits stay in this browser.</p>`;
+ const P=$('#panel');P.querySelector('.x').onclick=()=>togglePanel(false);
+ P.querySelector('.t').oninput=e=>{LS.set('t-'+a.key,e.target.textContent.trim());updateCur()};
+ P.querySelector('.ym').oninput=e=>LS.set('ym-'+a.key,e.target.textContent.trim());
+ P.querySelector('textarea').oninput=e=>LS.set('n-'+a.key,e.target.value);
+ P.querySelector('[data-a=view]').onclick=()=>goTo(a.i);
+ P.querySelector('[data-a=plan]').onclick=()=>{enlarge(true);markPlan(a.i)};
+ P.querySelector('[data-a=copy]').onclick=e=>{const t=`${ARTIST}, ${titleOf(a)}, ${ymOf(a)}, ${a.size}`;try{navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){e.target.textContent=t}};
+}
+function markPlan(i){document.querySelectorAll('.pl-num').forEach(g=>g.classList.toggle('on',+g.dataset.i===i))}
+function hilite(i){if(!hiliteBox)return;hiliteBox.visible=false;hiliteRing.visible=false;if(i<0){needs=true;return}const a=ART[i];
+ if(isSculpt(a)){const r=Math.max(.3,a.w/2+.15);hiliteRing.scale.set(r,r,1);hiliteRing.position.set(a.pos[0],.012,a.pos[1]);hiliteRing.visible=true}
+ else{const cy=a.kind==='wall'?1.35:a.cy;hiliteBox.visible=true;hiliteBox.scale.set(a.w+.14,a.h+.14,1);hiliteBox.position.set(a.pos[0]+a.n[0]*(a.depth+.01),cy,a.pos[1]+a.n[1]*(a.depth+.01));hiliteBox.rotation.set(0,Math.atan2(a.n[0],a.n[1]),0)}
+ needs=true}
+function updateLive(){const g=document.getElementById('live');if(!g)return;const p=camera.position;
+ g.querySelector('.me').setAttribute('cx',p.x);g.querySelector('.me').setAttribute('cy',p.z);
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw),hf=.55,L=3.2;const l=[p.x+(fx*Math.cos(hf)-fz*Math.sin(hf))*L,p.z+(fz*Math.cos(hf)+fx*Math.sin(hf))*L],r=[p.x+(fx*Math.cos(-hf)-fz*Math.sin(-hf))*L,p.z+(fz*Math.cos(-hf)+fx*Math.sin(-hf))*L];
+ g.querySelector('.cone').setAttribute('d',mode==='top'?'':`M ${p.x} ${p.z} L ${l[0]} ${l[1]} L ${r[0]} ${r[1]} Z`);}
+
+window.__gm={openTour,goTo,setTop,togglePanel,enlarge,get cur(){return cur},get cam(){return camera},get needs(){return needs},set needs(v){needs=v}};
+{const h=location.hash.slice(1),m=h.match(/^tour-(\d+)$/);openTour(m?(+m[1]-1):-1);if(['about','artist','works','visit'].includes(h))openInfo(h);}
+</script>
+</body>
+</html>
+
