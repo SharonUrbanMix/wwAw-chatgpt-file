@@ -238,6 +238,14 @@ body[data-view="city"] .derive-panel{display:none}
 .city-title p{margin-top:8px}
 .city-title p span{background:linear-gradient(transparent 18%,#c7d1ff 18%,#c7d1ff 94%,transparent 94%);padding:0 10px 0 6px;margin-left:-6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media(max-width:710px){.city-title .city-perspective{margin-top:8px}}
+.tour-preview{display:block;position:relative;margin:12px 0 4px;border:1px solid var(--ink);text-decoration:none;color:var(--ink);background:#111}
+.tour-preview .frame{display:block;position:relative;width:100%;aspect-ratio:16/10;overflow:hidden}
+.tour-preview iframe{position:absolute;top:0;left:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none}
+.tour-preview .tour-cta{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0a2bff;color:#fff;font:800 15px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.tour-preview .tour-cta svg{width:30px;color:#fff}
+.tour-preview:hover .tour-cta{background:#002fa7}
+.walk-item{border-left:4px solid #e34234!important}
+.walk-item strong{color:#e34234}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -480,6 +488,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const normal=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const hasQuery=(...s)=>normal(state.query).trim().split(/\s+/).every(w=>normal(s.filter(Boolean).join(' ')).includes(w));
 const derive={date:'2027-01-15',title:'Dérive · Jan 15',line:[[-74.005049, 40.717349], [-74.004024, 40.716881], [-74.003538, 40.717457], [-74.003918, 40.717635], [-74.003538, 40.717457], [-74.002934, 40.71716], [-74.002655, 40.71747], [-74.002424, 40.717727], [-74.002662, 40.717843], [-74.002424, 40.717727], [-74.002353, 40.717691], [-74.00208, 40.718021], [-74.001832, 40.718321], [-74.001324, 40.718093], [-74.001832, 40.718321], [-74.002543, 40.718636], [-74.002836, 40.718289], [-74.003052, 40.718033], [-74.003681, 40.71833], [-74.003849, 40.718407]],stops:[[-74.005049, 40.717349], [-74.003918, 40.717635], [-74.002655, 40.71747], [-74.002662, 40.717843], [-74.00208, 40.718021], [-74.001324, 40.718093], [-74.002836, 40.718289], [-74.003849, 40.718407]]};
+events.push({gallery:'d-d-d-d',title:'Dérive · Tribeca opening night gallery walk',date:derive.date,type:'Gallery walk',label:'Gallery walk',start:null,end:null,url:null,walk:true});
+events.sort((a,b)=>a.date.localeCompare(b.date));
 derive.stops=derive.stops.map((at,i)=>({at,ids:[["d-d-d-d"], ["almine-rech"], ["anat-ebgi"], ["nino-mier-gallery"], ["ppow-gallery", "matthew-brown"], ["harkawik"], ["nyc-marian-goodman-385broadway"], ["grimm"]][i]}));
 let tribecaIds=null;
 const isInView=g=>g&&(state.mode==='city'||(tribecaIds||=new Set(districtGalleries('Tribeca').map(x=>x.id))).has(g.id));
@@ -513,7 +523,7 @@ function renderFilters() {
   } else {
     $('filters').innerHTML=[['0','Today'],['7','Next 7 days'],['30','Next 30 days'],['custom','Custom']].map(([key,label])=>filterButton(key,label,state.period)).join('')+
     (state.period==='custom'?'<label>From<input id="from" type="date" value="'+esc(state.from||'')+'"></label><label>To<input id="to" type="date" value="'+esc(state.to||'')+'"></label>':'')+
-    '<label style="flex-basis:100%">Event type<select id="eventType">'+['','Opening','Gallery talk','Last day','Other'].map(t=>'<option value="'+t+'" '+(t===state.eventType?'selected':'')+'>'+(t||'All types')+'</option>').join('')+'</select></label>';
+    '<label style="flex-basis:100%">Event type<select id="eventType">'+['','Opening','Gallery walk','Gallery talk','Last day','Other'].map(t=>'<option value="'+t+'" '+(t===state.eventType?'selected':'')+'>'+(t||'All types')+'</option>').join('')+'</select></label>';
   }
 }
 function renderList() {
@@ -535,7 +545,8 @@ function renderList() {
     const event=state.tab==='events', g=event?byId.get(r.gallery):r;
     const desc=event?[r.type,g?.name].filter(Boolean).join(' · '):[g.address,g.borough].filter(Boolean).join(' · ');
     const mark=event?badgeDay.format(asDate(r.date)):g.tour?arrow:'';
-    return '<button class="item" data-gallery="'+esc(g.id)+'"'+(event?' data-date="'+esc(r.date)+'"':'')+' aria-current="'+(state.selected===g)+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>';
+    if(event&&r.walk)return '<button class="item walk-item" data-gallery="'+esc(g.id)+'" data-date="'+esc(r.date)+'" data-walk="1"><strong>'+esc(r.title)+'</strong><small>Gallery walk · 8 stops · starts at '+esc(g.name)+'</small><span class="mark">'+mark+'</span></button>';
+    return '<button class="item" data-gallery="'+esc(g.id)+'"'+(event?' data-date="'+esc(r.date)+'"'+(r.walk?' data-walk="1"':''):'')+' aria-current="'+(state.selected===g)+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>';
   }).join('')||'<p class="empty">No '+noun+' match these filters.</p>';
 }
 function clock(t) {
@@ -578,12 +589,16 @@ function renderCard() {
     '<p>'+niceDay.format(asDate(show.start))+' – '+niceDay.format(asDate(show.end))+'</p>').join('')):'';
   const nextSection=upcoming.length?section('Upcoming dates',upcoming.map(e=>'<p class="event">'+badgeDay.format(asDate(e.date))+' · '+esc(e.label)+
     (e.start?' · '+clock(e.start)+(e.end?'–'+clock(e.end):''):'')+
-    '<br><a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.title)+'</a></p>').join('')):'';
+    '<br>'+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.title)+'</a>':esc(e.title))+'</p>').join('')):'';
+  const keepFrame=card.querySelector('.tour-preview iframe');
+  const preview=g.tour?'<a class="tour-preview" href="'+esc(g.tour)+'" target="_blank" rel="noopener" aria-label="Step inside '+esc(g.name)+' in 3D"><span class="frame"><iframe data-src="'+esc(g.tour)+'" src="'+esc(g.tour)+'" loading="lazy" tabindex="-1" title="'+esc(g.name)+' 3D tour, opening view" allow="fullscreen; xr-spatial-tracking"></iframe></span><span class="tour-cta">Step inside in 3D '+arrow+'</span></a>':'';
   card.innerHTML='<button class="close" id="closeCard" aria-label="Close gallery">×</button><small>'+esc([g.neighborhood,g.borough].filter(Boolean).join(', '))+'</small><h2>'+esc(g.name)+'</h2>'+
     '<p>'+esc(g.address)+'</p><p class="status">'+(status===null?'Hours unconfirmed':(status?'Open':'Closed')+(state.when?' at selected time':' now'))+'</p>'+
-    currentSection+(g.hours.length?section('Hours',hoursText(g.hours)):'')+nextSection+
-    (g.website||g.tour?'<div class="links">'+(g.tour?'<a class="link primary" href="'+esc(g.tour)+'" target="_blank" rel="noopener">Step inside in 3D '+arrow+'</a>':'')+
+    preview+currentSection+(g.hours.length?section('Hours',hoursText(g.hours)):'')+nextSection+
+    (g.website?'<div class="links">'+
     (g.website?'<a class="link" href="'+esc(g.website)+'" target="_blank" rel="noopener">Visit gallery website <span aria-hidden="true">↗</span></a>':'')+'</div>':'');
+  const fresh=card.querySelector('.tour-preview iframe');
+  if(fresh&&keepFrame&&keepFrame.dataset.src===fresh.dataset.src)fresh.replaceWith(keepFrame);
 }
 const mapNode=$('map');
 let map=null, ready=false, pins=[], streetCamera=null, activeIds=new Set();
@@ -712,7 +727,7 @@ function repaintMap() {
     map.setLayoutProperty(id,'visibility',show?'visible':'none');
   }
   map.getSource('derive').setData({type:'Feature',geometry:{type:'LineString',coordinates:(state.walk?.line?.length>1?state.walk.line:[[0,0],[0,0]])},properties:{}});
-  for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&state.deriveOn!==false?'visible':'none');
+  for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&state.deriveOn!==false&&state.walk?.line?.length>1?'visible':'none');
   refreshPins();
 }
 const svgNS='http://www.w3.org/2000/svg';
@@ -1182,7 +1197,7 @@ $('filters').addEventListener('click',e=>{
 $('filters').addEventListener('change',e=>{
   if(['eventType','from','to'].includes(e.target.id)){state[e.target.id]=e.target.value;update();}
 });
-$('list').addEventListener('click',e=>{const d=e.target.closest('[data-district]')?.dataset.district;if(d){chooseDistrict(d);return;}const night=e.target.closest('[data-date]')?.dataset.date;if(night&&state.mode!=='city')state.night=night;selectGallery(byId.get(e.target.closest('[data-gallery]')?.dataset.gallery),true);});
+$('list').addEventListener('click',e=>{const d=e.target.closest('[data-district]')?.dataset.district;if(d){chooseDistrict(d);return;}const night=e.target.closest('[data-date]')?.dataset.date;if(night&&state.mode!=='city'){state.night=night;if(e.target.closest('[data-walk]')){state.selected=null;$('derivePanel').open=true;update();fitWalk();return;}}selectGallery(byId.get(e.target.closest('[data-gallery]')?.dataset.gallery),true);});
 $('card').addEventListener('click',e=>{
   if(e.target.closest('#exploreTribeca'))setMode('three',{reset:true});
   if(e.target.closest('#closeCard')){state.selected=null;state.district=null;update();}
@@ -1246,11 +1261,13 @@ function galleryNote(id,date){const g=byId.get(id);if(!g)return '';
   const onView=g.shows.filter(x=>x.start&&x.end&&x.start<=date&&date<=x.end).map(x=>x.title);
   return '<b>'+esc(g.name)+(g.tour?' <span class="d3">3D</span>':'')+'</b>'+(opening.length?'<em class="open">Opening: '+esc(opening.join(' · '))+'</em>':onView.length?'<em>'+esc(onView[0])+'</em>':'');}
 function currentWalk(){
-  if(state.tab!=='events')return {kind:'derive',title:'Dérive · Jan 15',sub:'Opening night walk',line:derive.line,
+  if(state.tab!=='events')return null;
+  if(state.night===derive.date&&state.tab==='events')return {kind:'derive',nights:nightOptions(),title:'Dérive · Jan 15',sub:'Opening night walk',line:derive.line,
     stops:derive.stops.map(st=>({...st,html:st.ids.map(id=>galleryNote(id,derive.date)).join('')+'<small>'+esc(byId.get(st.ids[0])?.address||'')+'</small>'}))};
   const nights=nightOptions();
-  if(!nights.length)return {kind:'night',title:'Night walk',sub:'No events in this period',line:[],stops:[],nights};
-  if(!nights.some(x=>x.date===state.night))state.night=nights.reduce((a,x)=>x.count>a.count?x:a,nights[0]).date;
+  if(!nights.length)return {kind:'night',title:'Night walks',sub:'No events in this period',line:[],stops:[],nights};
+  if(!nights.some(x=>x.date===state.night))state.night=null;
+  if(!state.night)return {kind:'night',title:'Night walks',sub:'Pick a night or an event to see the route',line:[],stops:[],nights};
   const plan=nightPlan(state.night);
   return {kind:'night',title:'Night walk · '+badgeDay.format(asDate(state.night)),nights,
     sub:plan.stops.length+(plan.stops.length===1?' stop':' stops')+(plan.meters?' · '+Math.round(plan.meters/80)+' min on foot':''),
@@ -1261,9 +1278,12 @@ function currentWalk(){
 }
 function renderDerive(){
   const w=state.walk=currentWalk();
+  $('derivePanel').hidden=!w||state.mode==='city';
+  if(!w)return;
   $('walkTitle').textContent=w.title;$('walkSub').textContent=w.sub;
-  $('walkNights').hidden=w.kind!=='night'||!w.nights.length;
-  if(w.kind==='night')$('walkNights').innerHTML=w.nights.map(x=>'<button type="button" data-night="'+x.date+'" aria-pressed="'+(x.date===state.night)+'">'+badgeDay.format(asDate(x.date))+(x.count>1?' <span>'+x.count+'</span>':'')+'</button>').join('');
+  $('walkNights').hidden=!w.nights?.length;
+  $('deriveToggle').hidden=!w.line.length;
+  if(w.nights)$('walkNights').innerHTML=w.nights.map(x=>'<button type="button" data-night="'+x.date+'" aria-pressed="'+(x.date===state.night)+'">'+badgeDay.format(asDate(x.date))+(x.date===derive.date?' <span>Dérive</span>':x.count>1?' <span>'+x.count+'</span>':'')+'</button>').join('');
   $('deriveStops').innerHTML=w.stops.map((st,i)=>'<li><button type="button" data-gallery="'+esc(st.ids[0])+'"><span class="n">'+(i+1)+'</span><span class="t">'+st.html+'</span></button></li>').join('');
 }
 function fitWalk(){
@@ -1276,7 +1296,7 @@ function fitWalk(){
 $('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
 $('eventsTab').addEventListener('click',()=>setTimeout(fitWalk,0));
 renderDerive();
-if(innerWidth>710)$('derivePanel').open=true;
+$('derivePanel').open=innerWidth>710;
 $('deriveStops').addEventListener('click',e=>{const b=e.target.closest('[data-gallery]');if(b)selectGallery(byId.get(b.dataset.gallery),false);});
 $('deriveToggle').addEventListener('click',()=>{state.deriveOn=state.deriveOn===false;$('deriveToggle').textContent=state.deriveOn===false?'Show route':'Hide route';repaintMap();});
 $('modes').addEventListener('click',e=>{const mode=e.target.dataset.mode;if(mode)setMode(mode);});
