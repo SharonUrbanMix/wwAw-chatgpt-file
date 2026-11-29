@@ -240,6 +240,8 @@ body[data-view="city"] .derive-panel{display:none}
 @media(max-width:710px){.city-title .city-perspective{margin-top:8px}}
 .tour-preview{display:block;position:relative;margin:12px 0 4px;border:1px solid var(--ink);text-decoration:none;color:var(--ink);background:#111}
 .tour-preview .frame{display:block;position:relative;width:100%;aspect-ratio:16/10;overflow:hidden}
+.tour-preview img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.tour-preview:hover img{transform:scale(1.03)}
 .tour-preview iframe{position:absolute;top:0;left:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none}
 .tour-preview .tour-cta{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0a2bff;color:#fff;font:800 15px var(--display);letter-spacing:.1em;text-transform:uppercase}
 .tour-preview .tour-cta svg{width:30px;color:#fff}
@@ -491,6 +493,8 @@ const derive={date:'2027-01-15',title:'Dérive · Jan 15',line:[[-74.005049, 40.
 events.push({gallery:'d-d-d-d',title:'Dérive · Tribeca opening night gallery walk',date:derive.date,type:'Gallery walk',label:'Gallery walk',start:null,end:null,url:null,walk:true});
 events.sort((a,b)=>a.date.localeCompare(b.date));
 derive.stops=derive.stops.map((at,i)=>({at,ids:[["d-d-d-d"], ["almine-rech"], ["anat-ebgi"], ["nino-mier-gallery"], ["ppow-gallery", "matthew-brown"], ["harkawik"], ["nyc-marian-goodman-385broadway"], ["grimm"]][i]}));
+// Clean opening-view stills for 3D tour previews (no tour UI text); galleries without one fall back to the live tour
+const tourStills={'anat-ebgi':'previews/anat-ebgi.jpg'};
 let tribecaIds=null;
 const isInView=g=>g&&(state.mode==='city'||(tribecaIds||=new Set(districtGalleries('Tribeca').map(x=>x.id))).has(g.id));
 let eventIds=new Set();
@@ -591,7 +595,8 @@ function renderCard() {
     (e.start?' · '+clock(e.start)+(e.end?'–'+clock(e.end):''):'')+
     '<br>'+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.title)+'</a>':esc(e.title))+'</p>').join('')):'';
   const keepFrame=card.querySelector('.tour-preview iframe');
-  const preview=g.tour?'<a class="tour-preview" href="'+esc(g.tour)+'" target="_blank" rel="noopener" aria-label="Step inside '+esc(g.name)+' in 3D"><span class="frame"><iframe data-src="'+esc(g.tour)+'" src="'+esc(g.tour)+'" loading="lazy" tabindex="-1" title="'+esc(g.name)+' 3D tour, opening view" allow="fullscreen; xr-spatial-tracking"></iframe></span><span class="tour-cta">Step inside in 3D '+arrow+'</span></a>':'';
+  const still=tourStills[g.id];
+  const preview=g.tour?'<a class="tour-preview" href="'+esc(g.tour)+'" target="_blank" rel="noopener" aria-label="Step inside '+esc(g.name)+' in 3D"><span class="frame">'+(still?'<img src="'+esc(still)+'" alt="'+esc(g.name)+' 3D tour, opening view" loading="lazy">':'<iframe data-src="'+esc(g.tour)+'" src="'+esc(g.tour)+'" loading="lazy" tabindex="-1" title="'+esc(g.name)+' 3D tour, opening view" allow="fullscreen; xr-spatial-tracking"></iframe>')+'</span><span class="tour-cta">Step inside in 3D '+arrow+'</span></a>':'';
   card.innerHTML='<button class="close" id="closeCard" aria-label="Close gallery">×</button><small>'+esc([g.neighborhood,g.borough].filter(Boolean).join(', '))+'</small><h2>'+esc(g.name)+'</h2>'+
     '<p>'+esc(g.address)+'</p><p class="status">'+(status===null?'Hours unconfirmed':(status?'Open':'Closed')+(state.when?' at selected time':' now'))+'</p>'+
     preview+currentSection+(g.hours.length?section('Hours',hoursText(g.hours)):'')+nextSection+
