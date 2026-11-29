@@ -249,9 +249,10 @@ body[data-view="city"] .derive-panel{display:none}
 .walk-item{border-left:4px solid #e34234!important}
 .walk-item strong{color:#e34234}
 .g-dot{position:absolute;top:0;left:0;width:9px;height:9px;padding:0;border-radius:50%;background:#0a2bff;border:1.5px solid #fff;box-shadow:0 0 0 .5px #0a2bff55;cursor:pointer;pointer-events:auto}
-.g-dot.tour{width:auto;height:auto;border-radius:3px;padding:2px 5px 1px;border:2px solid #fff;color:#fff;font:800 13px/1 var(--display);letter-spacing:.06em;box-shadow:0 0 0 1.5px #0a2bff,0 0 12px #0a2bff99;z-index:2}
+.g-dot.tour{width:13px;height:13px;border:2px solid #fff;z-index:2;animation:tour-beacon 2.2s ease-out infinite}
+@keyframes tour-beacon{0%{box-shadow:0 0 0 0 #0a2bffaa,0 0 10px #0a2bff}100%{box-shadow:0 0 0 14px #0a2bff00,0 0 10px #0a2bff}}
 .g-dot.event{box-shadow:0 0 0 2px #e34234}
-.g-dot.tour.event{box-shadow:0 0 0 1.5px #0a2bff,0 0 0 3.5px #e34234}
+.g-dot.tour.event{outline:2px solid #e34234;outline-offset:2px}
 .g-dot.sel{background:#ff604d}
 .g-dot:hover{transform:scale(1.35)}
 .legend .lg-district{background:#c7d1ff;border-color:#c7d1ff}
@@ -268,7 +269,7 @@ body[data-view="city"] .derive-panel{display:none}
 .fe-line{width:2px;height:54px;background:#e34234}
 .fe-arrow{width:46px;height:21px;transform:rotate(62deg);margin:-6px 0 2px 10px;filter:drop-shadow(0 1px 1px #0005)}
 .fe-ring{width:18px;height:8px;border-radius:50%;background:#e34234;box-shadow:0 0 0 0 #e3423488;animation:fe-pulse 1.6s infinite;margin-bottom:-4px}
-@keyframes fe-pulse{0%{box-shadow:0 0 0 0 #e34234aa}100%{box-shadow:0 0 0 16px #e3423400}}
+@keyframes fe-pulse{0%{box-shadow:0 0 0 0 var(--acc-soft,#e3423488)}100%{box-shadow:0 0 0 16px transparent}}
 .derive-stop.dim{opacity:.45}
 .sound-btn{display:inline-flex;align-items:center;gap:7px}
 .sb-icon{width:16px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3.2a4 4 0 010 5.6M12.4 1a7 7 0 010 10' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 4h3l4-4v12L3 8H0z'/%3E%3Cpath d='M10 3.2a4 4 0 010 5.6M12.4 1a7 7 0 010 10' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -284,6 +285,106 @@ body.intro-waiting .intro-caption{font:600 13px system-ui,sans-serif;letter-spac
 .claim-tip{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#fff;border:1px solid var(--ink);padding:11px 13px;font:13px/1.45 system-ui,sans-serif;color:var(--ink);box-shadow:0 8px 24px #0002;opacity:0;visibility:hidden;transform:translateY(4px);transition:.18s;z-index:5}
 .claim-tip b{display:block;font:800 14px var(--display);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:#e34234}
 .claim:hover .claim-tip,.claim-btn:focus-visible+.claim-tip{opacity:1;visibility:visible;transform:none}
+.bcard-wrap{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.bcard{pointer-events:auto;width:268px;background:#fff;border:1.5px solid var(--ink);box-shadow:0 10px 30px #0a2bff26,0 2px 6px #0002;padding:12px 14px 11px;position:relative;font:13px/1.35 system-ui,sans-serif;color:var(--ink)}
+.bcard-wrap.tour .bcard{border-color:#0a2bff}
+.bc-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted)}
+.bc-name{display:block;font:800 22px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;padding-right:18px}
+.bc-addr{margin:5px 0 0;color:var(--muted);font-size:12px}
+.bc-addr .open{color:#1a7f3c;font-weight:700}.bc-addr .closed{color:#e34234;font-weight:700}
+.bc-ev{margin:6px 0 0;color:#e34234;font-weight:700;font-size:12px}
+.bc-show{margin:7px 0 0;font:italic 14px/1.3 Georgia,serif}.bc-show em{display:block;font:700 9.5px system-ui;letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--muted);margin-bottom:1px}
+.bc-tour{display:block;margin-top:9px;text-decoration:none;border:1px solid #0a2bff}
+.bc-tour img{display:block;width:100%;height:118px;object-fit:cover}
+.bc-tour span{display:block;background:#0a2bff;color:#fff;font:800 14px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px}
+.bc-links{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:12px}
+.bc-links a{color:#0a2bff;text-decoration:none;font-weight:600}
+.bc-links .bc-claim{color:#e34234;border-bottom:1px dashed #e34234}
+.bc-line{width:2px;height:46px;background:#e34234}
+.bc-door{width:13px;height:20px;background:#e34234;border:2px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;box-shadow:0 0 0 1px #e34234}
+.bc-ground{width:34px;height:10px;border-radius:50%;background:#e3423455;margin-top:-5px;animation:fe-pulse 1.6s infinite}
+@media(max-width:710px){.bcard{width:230px}.bc-tour img{height:90px}}
+.acc{padding:4px 14px 14px 14px;background:#eef1ff;border-left:3px solid #e34234;border-bottom:1px solid var(--line);font:13px/1.4 system-ui,sans-serif;animation:acc-in .25s ease}
+@keyframes acc-in{from{opacity:0;transform:translateY(-4px)}}
+.item.acc-open{background:#eef1ff;border-left:3px solid #e34234}
+.acc-status{margin:2px 0 6px;font-weight:700;font-size:12px}.acc-status.open{color:#1a7f3c}.acc-status.closed{color:#e34234}
+.acc-ev{margin:0 0 6px;color:#e34234;font-weight:700}
+.acc-k{margin:10px 0 2px;font:700 9.5px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.acc-show{margin:0 0 4px;font:italic 15px/1.3 Georgia,serif}.acc-show span{display:block;font:12px system-ui;font-style:normal;color:var(--muted)}
+.acc-tour{display:block;margin:10px 0 2px;text-decoration:none;border:1px solid #0a2bff}
+.acc-tour img{display:block;width:100%;height:120px;object-fit:cover}
+.acc-tour span{display:block;background:#0a2bff;color:#fff;font:800 14px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px}
+.acc-hours{margin:0;font-size:12px}
+.acc-links{display:flex;justify-content:space-between;gap:8px;margin:12px 0 0;font-size:12px}
+.acc-links a{color:#0a2bff;text-decoration:none;font-weight:600}.acc-links .acc-join{color:#e34234;border-bottom:1px dashed #e34234}
+.mtag-wrap{position:absolute;top:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.mtag{background:#fff;border:1.5px solid #e34234;padding:5px 11px 6px;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0002}
+.mtag-wrap.tour .mtag{border-color:#0a2bff;box-shadow:0 0 0 2px #fff,0 4px 14px #0a2bff44}
+.mtag b{display:block;font:800 17px/1.05 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.mtag span{display:block;font:600 10px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#e34234;margin-top:2px}
+#connector{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6;overflow:visible}
+@media(max-width:710px){#connector{display:none}}
+.legend .lg-glow{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a2bff;border:1.5px solid #fff;box-shadow:0 0 0 3px #0a2bff44;margin:0 3px 0 -4px;vertical-align:-1px}
+.bc-door{pointer-events:none}
+.legend .lg-door{display:inline-block;width:7px;height:10px;background:#e34234;border-radius:3px 3px 0 0;margin-right:2px;vertical-align:-1px}
+.mfoot{position:absolute;top:0;left:0;width:0;height:0;z-index:6}
+.mfoot .bc-ground{position:absolute;left:-17px;top:-5px;margin:0}
+.mfoot .bc-door{position:absolute;left:-8px;top:-21px}
+.mfoot .mline{position:absolute;left:-1px;top:7px;height:30px;border-left:2px dashed #e34234}
+.mcard{position:absolute;top:37px;left:-150px;width:300px;max-height:min(52vh,430px);overflow:auto;background:#fff;border:1.5px solid #e34234;box-shadow:0 10px 28px #0002;pointer-events:auto;font:13px/1.4 system-ui,sans-serif}
+.mfoot.tour .mcard{border-color:#0a2bff}
+.mc-name{display:block;font:800 21px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:11px 30px 0 14px}
+.mc-addr{display:block;padding:3px 14px 0;color:var(--muted);font-size:12px}
+.mcard .acc{background:none;border:0;padding:4px 14px 13px;animation:none}
+.mcard .bc-x{top:6px;right:8px}
+.item.acc-open{background:#eef1ff;border-left:3px solid #e34234}
+@media(max-width:710px){.mcard{width:250px;left:-125px;max-height:40vh}}
+.wall-label{position:absolute;z-index:4;bottom:17px;left:74px;right:210px;display:flex;align-items:stretch;gap:0;background:#fff;border:1.5px solid var(--ink);box-shadow:0 8px 24px #0001;min-height:104px;font:13px/1.35 system-ui,sans-serif;animation:wl-in .25s ease}
+.wall-label[hidden]{display:none}
+.wall-label.tour{border-color:#0a2bff}
+@keyframes wl-in{from{opacity:0;transform:translateY(6px)}}
+body:has(.wall-label:not([hidden])) .legend{display:none}
+.wl-tour{flex:0 0 172px;display:flex;flex-direction:column;text-decoration:none;border-right:1.5px solid #0a2bff}
+.wl-tour img{flex:1;width:100%;min-height:0;object-fit:cover;display:block}
+.wl-tour span{background:#0a2bff;color:#fff;font:800 12.5px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px}
+.wall-label>div{padding:12px 16px;border-right:1px solid var(--line)}
+.wl-main{flex:0 1 250px}.wl-main b{display:block;font:800 24px/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.wl-main small{display:block;margin-top:6px;color:var(--muted)}.wl-main em{font-style:normal;font-weight:700}.wl-main .open{color:#1a7f3c}.wl-main .closed{color:#e34234}
+.wl-main .wl-ev{color:#e34234;font-weight:700}
+.wall-label i{display:block;font:700 9.5px system-ui;letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--muted);margin-bottom:3px}
+.wl-show{flex:1 1 220px}.wl-show p{margin:0 0 4px;font:italic 15px/1.25 Georgia,serif}.wl-show span{display:block;font:11.5px system-ui;font-style:normal;color:var(--muted)}
+.wl-hours{flex:0 1 170px}.wl-hours p{margin:0;font-size:12px}
+.wall-label>.wl-links{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border-right:0;padding-right:40px}
+.wl-links a{color:#0a2bff;text-decoration:none;font-weight:600;font-size:12px;white-space:nowrap}.wl-links .wl-join{color:#e34234;border-bottom:1px dashed #e34234}
+.wl-x{position:absolute;top:6px;right:9px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+body:has(.wall-label:not([hidden])) .mode-toggle,body:has(.wall-label:not([hidden])) #modes{z-index:5}
+@media(max-width:900px){.wl-hours{display:none}}
+@media(max-width:710px){.wall-label{left:8px;right:8px;bottom:60px;flex-wrap:wrap}.wl-tour{flex-basis:100%;height:90px;border-right:0;border-bottom:1.5px solid #0a2bff}.wl-show{display:none}}
+:root{--acc:#5b6ff2;--acc-soft:#5b6ff255}
+body.sel-tour{--acc:#e34234;--acc-soft:#e3423455}
+.bc-door{background:var(--acc)!important;box-shadow:0 0 0 1px var(--acc)!important}
+.bc-ground{background:var(--acc-soft)!important}
+.item.acc-open{border-left-color:var(--acc)!important}
+.wl-links .wl-join{color:var(--acc);border-bottom-color:var(--acc)}
+body:not(.sel-tour) .wl-main .closed{color:var(--muted)}
+body:not(.sel-tour) .g-dot.sel{background:#2f45d8}
+.wall-label:not(.tour){border-color:#8ea0ff}
+#navDock{position:absolute;z-index:5;right:17px;bottom:17px;display:flex;align-items:stretch;gap:8px}
+#navDock>*{position:static!important;inset:auto!important;margin:0!important;transform:none!important}
+#navDock .mapbuttons{display:flex;flex-direction:row;gap:0}
+#navDock .mapbuttons button+button{border-left:0}
+body[data-view="city"] #navDock #modes{display:none}
+#navDock .city-perspective{margin:0!important;border-radius:0}
+#navDock .city-perspective[hidden]{display:none!important}
+.acc{padding:2px 14px 12px}
+.acc-tour{margin:6px 0 8px}.acc-tour img{height:108px}
+.acc-show{margin:0 0 3px;font:italic 15px/1.25 Georgia,serif}.acc-show span{display:inline;margin-left:6px;font:11.5px system-ui;color:var(--muted);font-style:normal}
+.acc-line{margin:4px 0 0;font-size:12px;color:var(--muted)}.acc-line b{font-weight:700}.acc-line .open{color:#1a7f3c}.acc-line .closed{color:var(--muted)}
+body.sel-tour .acc-line .closed{color:#e34234}
+.acc-links{margin-top:9px}
+.acc-join{color:var(--acc)!important;border-bottom-color:var(--acc)!important}
+.item.acc-open,.acc{border-left-color:var(--acc)!important}
+.sound-btn.nudge{animation:intro-blink 1.6s ease-in-out infinite;border-color:#0a2bff;color:#0a2bff}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -323,6 +424,7 @@ body.intro-waiting .intro-caption{font:600 13px system-ui,sans-serif;letter-spac
 <div id="map"></div><div id="pins" class="pins"></div>
 <div id="cityMap" aria-label="City gallery district map"></div>
 <div class="intro-caption" id="introCaption" hidden aria-live="polite"></div>
+<svg id="connector" aria-hidden="true"><defs><marker id="connHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L3 5Z" fill="var(--acc)"/></marker></defs><path fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-dasharray="2.5 6" stroke-linecap="round" stroke-linejoin="miter" marker-end="url(#connHead)"/><path class="up" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-dasharray="2.5 6" stroke-linecap="round"/><circle r="3.5" fill="var(--acc)"/></svg>
 <div class="city-title"><h1>New York City</h1><p><span>Gallery districts</span></p><div class="city-perspective" id="cityPerspective" role="group" aria-label="City map perspective" hidden>
 <button id="flatCity" type="button" aria-pressed="true">2D</button><button id="threeCity" type="button" aria-pressed="false">3D</button>
 </div></div>
@@ -424,7 +526,7 @@ const boroughs = [[[[-74.05051,40.56642],[-74.0503,40.56642],[-74.05013,40.56641
 const $ = id => document.getElementById(id);
 const entranceArrow='<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="#e34234" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
 const arrow = '<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="currentColor" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
-$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i><b class="lg-dot tour">3D</b> 3D tour</span><span class="legend-entrance">'+entranceArrow+' Entrance</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
+$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i><b class="lg-glow"></b> 3D tour</span><span class="legend-entrance"><b class="lg-door"></b> Entrance</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const center = [-74.00515,40.71845];
 const districts = [
@@ -567,6 +669,39 @@ function renderFilters() {
     '<label style="flex-basis:100%">Event type<select id="eventType">'+['','Opening','Gallery walk','Gallery talk','Last day','Other'].map(t=>'<option value="'+t+'" '+(t===state.eventType?'selected':'')+'>'+(t||'All types')+'</option>').join('')+'</select></label>';
   }
 }
+function renderWallLabel(g,ev){
+  if(!g)document.body.classList.remove('sel-tour');
+  let wl=$('wallLabel');
+  if(!wl){wl=document.createElement('div');wl.id='wallLabel';wl.className='wall-label';mapNode.parentElement.appendChild(wl);}
+  if(!g||state.mode==='city'){wl.hidden=true;wl.dataset.id='';return;}
+  if(wl.dataset.id===g.id+(ev?ev.date:'')&&!wl.hidden)return;
+  wl.dataset.id=g.id+(ev?ev.date:'');
+  const status=openAt(g),today=getWhen().date,still=tourStills[g.id];
+  const shows=g.shows.filter(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
+  const uniq=shows.filter((x,i)=>!shows.some((y,j)=>j!==i&&y.title!==x.title&&y.title.toLowerCase().includes(x.title.toLowerCase())));
+  wl.innerHTML=(g.tour?'<a class="wl-tour" href="'+esc(g.tour)+'" target="_blank" rel="noopener">'+(still?'<img src="'+esc(still)+'" alt="">':'')+'<span>Step inside in 3D ↗</span></a>':'')+
+    '<div class="wl-main"><b>'+esc(g.name)+'</b><small>'+esc(g.address)+' · <em class="'+(status?'open':'closed')+'">'+(status===null?'Hours unconfirmed':status?'Open now':'Closed now')+'</em></small>'+
+    (ev?'<small class="wl-ev">'+esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type)+'</small>':'')+'</div>'+
+    (uniq.length?'<div class="wl-show"><i>On view</i>'+uniq.slice(0,2).map(x=>'<p>'+esc(x.title)+'<span>'+niceDay.format(asDate(x.start))+' – '+niceDay.format(asDate(x.end))+'</span></p>').join('')+'</div>':'')+
+    (g.hours.length?'<div class="wl-hours"><i>Hours</i><p>'+hoursText(g.hours)+'</p></div>':'')+
+    '<div class="wl-links">'+(g.website?'<a href="'+esc(g.website)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'<a class="wl-join" href="mailto:sharon@urbanmix.tech?subject='+encodeURIComponent('Join the wwAw network: '+g.name)+'" title="Members get a wwAw mark on the map, their openings in the night walks, a desk QR card for visitors, and priority for a 3D tour of their show.">Join the network</a></div>'+
+    '<button class="wl-x" aria-label="Close">×</button>';
+  wl.querySelector('.wl-x').addEventListener('click',()=>{state.selected=null;update();});
+  wl.classList.toggle('tour',!!g.tour);
+  wl.hidden=false;
+}
+function accordion(g,ev){
+  const status=openAt(g),today=getWhen().date,still=tourStills[g.id];
+  const shows=g.shows.filter(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
+  const uniq=shows.filter((x,i)=>!shows.some((y,j)=>j!==i&&y.title!==x.title&&y.title.toLowerCase().includes(x.title.toLowerCase())));
+  const hrs=g.hours.length?hoursText(g.hours).replace(/<[^>]+>/g,' '):'';
+  return '<div class="acc" id="accPanel">'+
+    (g.tour?'<a class="acc-tour" href="'+esc(g.tour)+'" target="_blank" rel="noopener">'+(still?'<img src="'+esc(still)+'" alt="">':'')+'<span>Step inside in 3D ↗</span></a>':'')+
+    (ev?'<p class="acc-ev">'+esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type)+'</p>':'')+
+    (uniq.length?'<p class="acc-show">'+esc(uniq[0].title)+'<span>until '+niceDay.format(asDate(uniq[0].end))+'</span></p>':'')+
+    '<p class="acc-line"><b class="'+(status?'open':'closed')+'">'+(status===null?'Hours unconfirmed':status?'Open now':'Closed now')+'</b>'+(hrs?' · '+esc(hrs):'')+'</p>'+
+    '<p class="acc-links">'+(g.website?'<a href="'+esc(g.website)+'" target="_blank" rel="noopener">Website ↗</a>':'<span></span>')+'<a class="acc-join" href="mailto:sharon@urbanmix.tech?subject='+encodeURIComponent('Join the wwAw network: '+g.name)+'" title="Members get a wwAw mark on the map, their openings in the night walks, a desk QR card for visitors, and priority for a 3D tour of their show.">Join the network</a></p></div>';
+}
 function renderList() {
   const showDirectory=state.mode!=='city'||state.directory||Boolean(state.query.trim());
   $('galleriesTab').parentElement.hidden=!showDirectory;
@@ -587,8 +722,11 @@ function renderList() {
     const desc=event?[r.type,g?.name].filter(Boolean).join(' · '):[g.address,g.borough].filter(Boolean).join(' · ');
     const mark=event?badgeDay.format(asDate(r.date)):g.tour?arrow:'';
     if(event&&r.walk)return '<button class="item walk-item" data-gallery="'+esc(g.id)+'" data-date="'+esc(r.date)+'" data-walk="1"><strong>'+esc(r.title)+'</strong><small>Gallery walk · 8 stops · starts at '+esc(g.name)+'</small><span class="mark">'+mark+'</span></button>';
-    return '<button class="item" data-gallery="'+esc(g.id)+'"'+(event?' data-date="'+esc(r.date)+'"'+(r.walk?' data-walk="1"':''):'')+' aria-current="'+(state.selected===g)+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>';
+    const open=state.mode!=='city'&&state.selected===g&&!!g.match;
+    return '<button class="item'+(open?' acc-open':'')+'" data-gallery="'+esc(g.id)+'"'+(event?' data-date="'+esc(r.date)+'"'+(r.walk?' data-walk="1"':''):'')+' aria-current="'+(state.selected===g)+'" aria-expanded="'+open+'"><strong>'+esc(event?r.title:g.name)+'</strong><small>'+esc(desc)+'</small><span class="mark">'+mark+'</span></button>'+(open?accordion(g,event?r:null):'');
   }).join('')||'<p class="empty">No '+noun+' match these filters.</p>';
+  const openRow=$('list').querySelector('.acc-open');if(openRow&&renderList.last!==state.selected){renderList.last=state.selected;setTimeout(()=>openRow.scrollIntoView({block:'start',behavior:'smooth'}),60);}
+  if(!openRow)renderList.last=null;
 }
 function clock(t) {
   const [h,m]=t.split(':').map(Number);
@@ -619,7 +757,7 @@ function renderCard() {
       (name==='Tribeca'?'<div class="links"><button class="link primary" id="exploreTribeca">Explore Tribeca '+arrow+'</button></div>':'')+roster;
     return;
   }
-  card.hidden=!g;
+  card.hidden=!g||(state.mode!=='city'&&!!g.match);
   if(!g){card.innerHTML='';return;}
   const status=openAt(g), today=getWhen().date;
   const current=g.shows.filter(e=>e.start&&e.end&&e.start<=today&&today<=e.end);
@@ -647,7 +785,7 @@ function renderCard() {
 }
 const mapNode=$('map');
 let map=null, ready=false, pins=[], streetCamera=null, activeIds=new Set();
-const defaultCamera={center,zoom:16.15,pitch:53,bearing:-28};
+const defaultCamera={center,zoom:16.15,pitch:53,bearing:0};
 function announce(message) {$('notice').textContent=message;$('notice').hidden=!message;}
 function refreshPins() {
   pins=[];
@@ -673,26 +811,20 @@ function refreshPins() {
     pins.push({el,lngLat:mark.roof,altitude,offset:y});
   }
   const focus=state.selected?.match?state.selected:null;
+  if(!focus)renderWallLabel(null);
   if(focus){
     const g=focus,ev=state.tab==='events'?events.find(e=>e.gallery===g.id&&e.date===state.night):null;
     const el=document.createElement('div');
-    el.className='focus-entrance'+(g.tour?' tour':'');
-    const sub=ev?esc((ev.start?timeRange(ev.start,ev.end)+' · ':'')+ev.type):'Entrance';
-    el.innerHTML=(g.tour?'<a class="fe-label" href="'+esc(g.tour)+'" target="_blank" rel="noopener"><b>'+esc(g.name)+'</b><span>'+sub+' · Step inside in 3D ↗</span></a>':'<div class="fe-label"><b>'+esc(g.name)+'</b><span>'+sub+'</span></div>')+'<div class="fe-line"></div>'+entranceArrow.replace('<svg','<svg class="fe-arrow"')+'<div class="fe-ring"></div>';
+    el.className='mtag-wrap'+(g.tour?' tour':'');
+    el.className='mfoot'+(g.tour?' tour':'');
+    el.innerHTML='<div class="bc-ground"></div><div class="bc-door" id="mapTag"></div>';
+    renderWallLabel(null);document.body.classList.toggle('sel-tour',!!g.tour);
     container.appendChild(el);
-    pins.push({el,lngLat:entranceOf(g),altitude:0,offset:0});
-    const onWalk=(state.walk?.stops||[]).some(st=>st.ids.includes(g.id));
-    if(state.deriveOn!==false&&onWalk)(state.walk.stops).forEach((stop,i)=>{
-      const b=document.createElement('button');b.className='derive-stop'+(stop.ids.includes(g.id)?'':' dim');b.textContent=i+1;
-      b.addEventListener('click',()=>selectGallery(byId.get(stop.ids[0]),false));container.appendChild(b);
-      pins.push({el:b,lngLat:stop.at,altitude:0,offset:0,anchor:'center'});
-    });
-    map.triggerRepaint();
-    return;
+    pins.push({el,lngLat:entranceOf(g),altitude:0,offset:0,anchor:'tip'});
   }
   const marked=new Set();
-  for(const g of [...galleries.filter(x=>x.tour&&activeIds.has(x.id)),state.selected]) {
-    if(!g?.match||marked.has(g.id)) continue;
+  for(const g of []) {
+    if(!g?.match||marked.has(g.id)||g===focus) continue;
     marked.add(g.id);
     const el=document.createElement('div');
     el.className='entrance-arrow';
@@ -709,7 +841,6 @@ function refreshPins() {
     const tour=group.some(x=>x.tour), event=group.some(x=>eventIds.has(x.id)), sel=group.includes(state.selected);
     const el=document.createElement('button');
     el.className='g-dot'+(tour?' tour':'')+(event?' event':'')+(sel?' sel':'');
-    if(tour)el.textContent='3D';
     el.title=group.map(x=>x.name).join(' · ');
     el.setAttribute('aria-label',el.title);
     el.addEventListener('click',()=>{const i=group.indexOf(state.selected);selectGallery(group[(i+1)%group.length],false);});
@@ -724,7 +855,7 @@ function refreshPins() {
     container.appendChild(el);
     pins.push({el,lngLat:stop.at,altitude:0,offset:0,anchor:'center'});
   });
-  if(state.selected?.match) add(state.selected.match,'tip',esc(state.selected.name),-33,null,null);
+
   if(state.tab==='events') {
     const reported=new Map();
     for(const e of events) {
@@ -768,9 +899,27 @@ function drawWire() {
   }
   wireSvg.firstChild.setAttribute('d',d);
 }
+function drawConnector(){
+  const svg=$('connector');if(!svg)return;
+  const tag=document.getElementById('mapTag'),row=$('list').querySelector('.acc-open');
+  const path=svg.querySelector('path:not(marker path):not(.up)'),up=svg.querySelector('path.up');up.setAttribute('d','');
+  if(!tag||!row||tag.closest('[hidden]')||state.mode==='city'){path.setAttribute('d','');return;}
+  const t=tag.getBoundingClientRect(),r=row.getBoundingClientRect(),list=$('list').getBoundingClientRect();
+  const y1=Math.round(Math.max(list.top+10,Math.min(list.bottom-10,r.top+24))),x1=list.right-2,x2=Math.round(t.left+t.width/2),y2=t.top-3;
+  if(x2<=x1){path.setAttribute('d','');return;}
+  // orthogonal: out of the row, turn beside the details card, then straight across into the door
+  const wlab=$('wallLabel');
+  if(wlab&&!wlab.hidden){const w=wlab.getBoundingClientRect();const xd0=Math.round(t.left+t.width/2);if(xd0>w.left+8&&xd0<w.right-8&&t.bottom<w.top)up.setAttribute('d','M'+xd0+' '+Math.round(t.bottom+6)+'V'+Math.round(w.top-2));}
+  const card=null;
+  const yd=Math.round(t.top+t.height*.55),xd=Math.round(t.left)-3;
+  if(Math.abs(yd-y1)<6){path.setAttribute('d','M'+x1+' '+y1+'H'+xd);}
+  else{const xm=Math.max(x1+18,Math.round((card?Math.min(card.left,xd):xd)-26));path.setAttribute('d','M'+x1+' '+y1+'H'+xm+'V'+yd+'H'+xd);}
+  svg.lastChild.setAttribute('cx',x1);svg.lastChild.setAttribute('cy',y1);
+}
 function positionPins() {
   if(!map) return;
   drawWire();
+  requestAnimationFrame(drawConnector);
   const {clientWidth:width,clientHeight:height}=mapNode;
   for(const {el,lngLat,altitude,offset,anchor} of pins) {
     const pt=screenPoint(lngLat,altitude||0);
@@ -781,13 +930,33 @@ function positionPins() {
     el.style.transform='translate('+x+'px,'+y+'px)'+(anchor==='center'?' translate(-50%,-50%)':anchor?'':' translate(-50%,-100%)');
   }
 }
+/* Gallery volumes are drawn ~0.9 m inside their footprint, so neighbouring galleries are separated by a thin white seam */
+const insetCache=new Map();
+function insetRing(ring,d){
+  const m=ring.map(meters),n=m.length-1;if(n<3)return ring;
+  let area=0;for(let i=0;i<n;i++)area+=m[i][0]*m[i+1][1]-m[i+1][0]*m[i][1];
+  const sgn=area>0?1:-1,out=[];
+  for(let i=0;i<n;i++){
+    const p=m[i],a=m[(i-1+n)%n],b=m[(i+1)%n];
+    const e1=[p[0]-a[0],p[1]-a[1]],e2=[b[0]-p[0],b[1]-p[1]],l1=Math.hypot(...e1)||1,l2=Math.hypot(...e2)||1;
+    const n1=[-e1[1]/l1*sgn,e1[0]/l1*sgn],n2=[-e2[1]/l2*sgn,e2[0]/l2*sgn];
+    let bx=n1[0]+n2[0],by=n1[1]+n2[1];const bl=Math.hypot(bx,by)||1;bx/=bl;by/=bl;
+    const cos=Math.max(.35,bx*n1[0]+by*n1[1]);
+    out.push(toLngLat([p[0]+bx*d/cos,p[1]+by*d/cos]));
+  }
+  out.push(out[0]);return out;
+}
+function insetGeometry(b){
+  if(insetCache.has(b.id))return insetCache.get(b.id);
+  const g={type:'MultiPolygon',coordinates:b.geometry.coordinates.map(poly=>poly.map((ring,i)=>i===0?insetRing(ring,.9):ring))};
+  insetCache.set(b.id,g);return g;
+}
 function repaintMap() {
   renderDerive();
   const le=document.querySelector('.legend-event');if(le)le.hidden=state.tab!=='events';
   const eventGalleries=state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)).filter(Boolean):[];
   eventIds=new Set(eventGalleries.map(g=>g.id));
   activeIds=new Set([...baseGalleries(),...eventGalleries].map(g=>g.id));
-  if(state.selected&&state.mode!=='city'){activeIds=new Set([state.selected.id]);eventIds=new Set([...eventIds].filter(id=>id===state.selected.id));}
   if(state.selected) activeIds.add(state.selected.id);
   drawAtlas();
   if(!ready) { drawFallback(); return; }
@@ -797,12 +966,14 @@ function repaintMap() {
     if(!active.length) continue;
     const tour=active.some(g=>g.tour), selected=active.includes(state.selected), event=active.some(g=>eventIds.has(g.id));
     const ref=active[0].matches.find(m=>m.building.id===id);
-    highlights.push({...ref.building,properties:{...ref.building.properties,tour,selected,event}});
+    highlights.push({...ref.building,geometry:insetGeometry(ref.building),properties:{...ref.building.properties,tour,selected,event}});
     if(tour||event) glow.push(point(ref.roof,{event}));
   }
   map.getSource('highlights').setData(geo(highlights));
   /* hide the grey building under each highlighted gallery so only one clean blue volume is drawn (no flicker) */
-  const hid=highlights.map(f=>f.properties.bid).concat(state.selected&&state.mode==='three'?state.occluders||[]:[]);
+  const ghosts=state.selected&&state.mode==='three'?state.occluders||[]:[];
+  for(const L of ['ghost-fill','ghost-line'])map.setFilter(L,['in',['get','bid'],['literal',ghosts]]);
+  const hid=highlights.map(f=>f.properties.bid).concat(ghosts);
   for(const L of ['building-plan','building-3d']) map.setFilter(L,['!',['in',['get','bid'],['literal',hid]]]);
   map.getSource('glow').setData(geo(glow));
   const city=state.mode==='city',top=state.mode==='top';
@@ -811,7 +982,7 @@ function repaintMap() {
     map.setLayoutProperty(id,'visibility',show?'visible':'none');
   }
   map.getSource('derive').setData({type:'Feature',geometry:{type:'LineString',coordinates:(state.walk?.line?.length>1?state.walk.line:[[0,0],[0,0]])},properties:{}});
-  const focusOff=state.selected&&!(state.walk?.stops||[]).some(st=>st.ids.includes(state.selected.id));
+  const focusOff=false;
   for(const id of ['derive-casing','derive-line'])map.setLayoutProperty(id,'visibility',!city&&!focusOff&&state.deriveOn!==false&&state.walk?.line?.length>1?'visible':'none');
   refreshPins();
 }
@@ -1180,13 +1351,13 @@ function setMode(mode,{reset=false,keepDistrict=false}={}) {
       if(home&&mode!=='top'){
         const ll=districtGalleries('Tribeca').map(g=>g.coord).filter(Boolean);
         const lngs=ll.map(p=>p[0]),lats=ll.map(p=>p[1]);
-        const fit=map.cameraForBounds([[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]],{padding:{top:40,bottom:40,left:40,right:40},bearing:-28});
-        setCamera({center:fit?.center||center,zoom:fit?Math.min(17.2,fit.zoom+.6):defaultCamera.zoom,pitch:53,bearing:-28,elevation:0},1400);
+        const fit=map.cameraForBounds([[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]],{padding:{top:40,bottom:40,left:40,right:40},bearing:0});
+        setCamera({center:fit?.center||center,zoom:fit?Math.min(17.2,fit.zoom+.6):defaultCamera.zoom,pitch:53,bearing:0,elevation:0},1400);
         update();
         return;
       }
       const nextCenter=home?center:(old==='street'?state.selected?.match?.roof||streetCamera?.point||center:map.getCenter());
-      setCamera({center:nextCenter,zoom:home?defaultCamera.zoom:old==='street'?17.25:Math.max(15.5,map.getZoom()),pitch:mode==='top'?0:53,bearing:mode==='top'?0:-28,elevation:0});
+      setCamera({center:nextCenter,zoom:home?defaultCamera.zoom:old==='street'?17.25:Math.max(15.5,map.getZoom()),pitch:mode==='top'?0:53,bearing:0,elevation:0});
     }
   }
   update();
@@ -1231,9 +1402,8 @@ function entranceView(g){
   const e=entranceOf(g),c=g.match.roof,E=meters(e),C=meters(c);
   let dx=C[0]-E[0],dy=C[1]-E[1],len=Math.hypot(dx,dy);
   if(len<1){dx=0;dy=-1;len=1;}
-  const ux=dx/len,uy=dy/len;
-  // meters() has y pointing south, so flip for the compass bearing
-  const bearing=Math.atan2(ux,-uy)*180/Math.PI;
+  // north-up map: the camera always looks north, so clear the buildings south of the entrance
+  const ux=0,uy=-1,bearing=0;
   buildingShapes||=buildings.map(f=>{const rings=f.geometry.coordinates.map(poly=>poly[0].map(meters));const all=rings.flat();
     return {bid:f.properties.bid,rings,box:[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]};});
   const own=new Set([g.match.building.id,...(byBuilding.get(g.match.building.id)||[]).flatMap(x=>(x.matches||[]).map(m=>m.building.id))]);
@@ -1264,7 +1434,10 @@ function selectGallery(g,street) {
   else if(map) {
     const v=entranceView(g);
     state.occluders=state.mode==='top'?[]:v.occluders;
-    map.easeTo({center:v.center,zoom:state.mode==='top'?18.1:17.85,pitch:state.mode==='top'?0:58,bearing:v.bearing,offset:[innerWidth>710?-170:0,innerWidth>710?40:-60],duration:1300});
+    const pt=map.project(entranceOf(g)),W=mapNode.clientWidth,H=mapNode.clientHeight;
+    const inView=pt.x>W*.15&&pt.x<W*.85&&pt.y>H*.2&&pt.y<H*.62;
+    if(map.getZoom()<16.6)map.easeTo({center:entranceOf(g),zoom:17.4,bearing:0,offset:[0,-H*.08],duration:900});
+    else if(!inView)map.easeTo({center:entranceOf(g),bearing:0,offset:[0,-H*.08],duration:700});
   } else fallbackBounds=[...g.match.roof,800];
   modeButtons();
   update();
@@ -1282,19 +1455,21 @@ function installLayers() {
   const tribeca=patches.find(p=>p.name==='Tribeca');
   for(const f of buildings){const ring=f.geometry.coordinates[0][0],c=ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]);f.properties.inside=tribeca.inside(meters(c));}
   map.addSource('district',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'MultiPolygon',coordinates:tribeca.rings.map(r=>[r.map(toLngLat)])}}});
-  map.addLayer({id:'district-fill',type:'fill',source:'district',paint:{'fill-color':'#c7d1ff','fill-opacity':['interpolate',['linear'],['zoom'],14,.95,19,.8]}},'road_motorway_link_casing');
+  map.addLayer({id:'district-fill',type:'fill',source:'district',paint:{'fill-color':'#c7d1ff','fill-opacity':['interpolate',['linear'],['zoom'],14,.55,19,.35]}},'road_motorway_link_casing');
   map.addSource('footprints',{type:'geojson',data:geo(buildings),attribution:'NYC Open Data'});
   map.addSource('highlights',{type:'geojson',data:geo([])});
   map.addSource('glow',{type:'geojson',data:geo([])});
   const galleryColor=['case',['get','tour'],'#0a2bff',['get','selected'],'#7d90f6','#a8b5f8'];
   const add=(id,type,source,paint)=>map.addLayer({id,type,source,paint});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.24,position:[1.5,210,38]});
-  add('building-plan','fill','footprints',{'fill-color':['case',['get','inside'],'#dde3fd','#eeeeee'],'fill-opacity':.92,'fill-outline-color':['case',['get','inside'],'#a9b5ee','#c9c9c9']});
-  add('ground-glow','circle','glow',{'circle-color':['case',['get','event'],'#e34234','#002fa7'],'circle-radius':['interpolate',['linear'],['zoom'],14,10,19,38,22,70],'circle-blur':1,'circle-opacity':.28,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
-  add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':['case',['get','inside'],'#d6ddfb','#e8e8e8'],'fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
+  add('building-plan','fill','footprints',{'fill-color':'#eeeeee','fill-opacity':.92,'fill-outline-color':'#c9c9c9'});
+  add('ground-glow','circle','glow',{'circle-color':['case',['get','event'],'#e34234','#0a2bff'],'circle-radius':['interpolate',['linear'],['zoom'],14,16,17,46,19,110,22,200],'circle-blur':.9,'circle-opacity':.42,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
+  map.addLayer({id:'ghost-fill',type:'fill',source:'footprints',filter:['in',['get','bid'],['literal',[]]],paint:{'fill-color':'#eeeeee','fill-opacity':.85}});
+  map.addLayer({id:'ghost-line',type:'line',source:'footprints',filter:['in',['get','bid'],['literal',[]]],paint:{'line-color':'#a9a9a9','line-width':1.2,'line-dasharray':[3,2]}});
+  add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':'#e8e8e8','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
   add('gallery-plan','fill','highlights',{'fill-color':galleryColor,'fill-opacity':1});
   add('gallery-border','line','highlights',{'line-color':['case',['get','event'],'#e34234',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','event'],2.5,['get','selected'],2.5,1]});
-  add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.15],'fill-extrusion-vertical-gradient':true});
+  add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.6],'fill-extrusion-vertical-gradient':true});
   map.addSource('derive',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:derive.line},properties:{}}});
   map.addLayer({id:'derive-casing',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],14,5,18,13],'line-opacity':.9}});
   map.addLayer({id:'derive-line',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#e34234','line-width':['interpolate',['linear'],['zoom'],14,3,18,8],'line-dasharray':[1.6,1.1]}});
@@ -1337,6 +1512,12 @@ try {
   map.on('load',installLayers);
   map.on('error',e=>{if(!ready&&state.mode!=='city') announce('Map data is loading. The gallery directory is available.'); console.warn(e.error?.message||e);});
   map.on('load',()=>announce(''));
+  map.dragRotate.disable();map.touchZoomRotate.disableRotation();map.keyboard.disableRotation&&map.keyboard.disableRotation();
+  let tilt=null;mapNode.addEventListener('contextmenu',e=>e.preventDefault());
+  mapNode.addEventListener('pointerdown',e=>{if(e.button===2||e.ctrlKey){tilt={y:e.clientY,p:map.getPitch()};mapNode.setPointerCapture(e.pointerId);}});
+  mapNode.addEventListener('pointermove',e=>{if(tilt)map.setPitch(Math.max(0,Math.min(80,tilt.p-(e.clientY-tilt.y)*.3)));});
+  mapNode.addEventListener('pointerup',()=>{tilt=null;});
+  map.on('rotate',()=>{if(Math.abs(map.getBearing())>.01)map.setBearing(0);});
   map.on('rotateend',()=>{if(state.mode==='street'&&streetCamera)streetCamera.bearing=map.getBearing();});
 } catch(e) {console.warn(e); new ResizeObserver(drawFallback).observe(mapNode);}
 $('directoryToggle').addEventListener('click',()=>{
@@ -1456,7 +1637,7 @@ function fitWalk(){
   if(!map||!pts.length||state.mode==='city')return;
   const lngs=pts.map(p=>p[0]),lats=pts.map(p=>p[1]),pad=.0012;
   const fit=map.cameraForBounds([[Math.min(...lngs)-pad,Math.min(...lats)-pad],[Math.max(...lngs)+pad,Math.max(...lats)+pad]],{padding:{top:60,bottom:60,left:innerWidth>710?330:40,right:60},bearing:map.getBearing()});
-  if(fit)setCamera({center:fit.center,zoom:Math.min(17.6,fit.zoom+.3),pitch:state.mode==='top'?0:53,bearing:map.getBearing()},1000);
+  if(fit)setCamera({center:fit.center,zoom:Math.min(17.6,fit.zoom+.3),pitch:state.mode==='top'?0:53,bearing:0},1000);
 }
 
 /* ---------- Intro sound: generated city ambience + voiceover, first visit only ---------- */
@@ -1507,37 +1688,52 @@ window.wwawIntro=(()=>{
     const pref=['Samantha','Ava','Allison','Serena','Karen','Moira','Google UK English Female','Google US English','Microsoft Aria','Microsoft Jenny','Daniel'];
     for(const n of pref){const v=vs.find(x=>x.name.includes(n));if(v)return v;}return vs[0]||null;}
   function duck(on){if(master&&ctx)master.gain.linearRampToValueAtTime(on?.45:.9,ctx.currentTime+.6);}
+  let audible=false,t0=0,ticker=null,shown=-1;
+  const DURATION=62.8;
+  function showAt(t){let i=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k])i=k;if(i!==shown){shown=i;cap.textContent=LINES[i];cap.hidden=false;}}
+  function finish(){if(!running)return;duck(false);cap.hidden=true;btn.classList.remove('nudge');if(ticker)clearInterval(ticker);timers.push(setTimeout(()=>stop(true),audible?6000:300));}
   function playVoice(){
     if(!running||muted)return;
     voice=new Audio('audio/intro-voice.mp3');voice.preload='auto';
-    let shown=-1;
-    voice.addEventListener('timeupdate',()=>{let i=0;for(let k=0;k<CUES.length;k++)if(voice.currentTime>=CUES[k])i=k;if(i!==shown){shown=i;cap.textContent=LINES[i];cap.hidden=false;}});
-    voice.addEventListener('ended',()=>{duck(false);cap.hidden=true;timers.push(setTimeout(()=>stop(true),7000));});
-    voice.addEventListener('error',()=>{cap.hidden=true;});
+    t0=performance.now();shown=-1;showAt(0);
+    voice.addEventListener('timeupdate',()=>{if(audible)showAt(voice.currentTime);});
+    voice.addEventListener('ended',finish);
     duck(true);
-    voice.play().catch(()=>{cap.hidden=true;});
+    // silent clock keeps the words moving until (or unless) sound is allowed
+    ticker=setInterval(()=>{const t=(performance.now()-t0)/1000;if(!audible)showAt(t);if(!audible&&t>DURATION)finish();},200);
+    voice.play().then(()=>{audible=true;}).catch(()=>{audible=false;btn.classList.add('nudge');});
+  }
+  function unlock(){
+    if(!running||audible||muted)return;
+    if(ctx&&ctx.state==='suspended')ctx.resume();
+    if(voice){const t=(performance.now()-t0)/1000;if(t<DURATION-1){voice.currentTime=t;voice.play().then(()=>{audible=true;btn.classList.remove('nudge');}).catch(()=>{});}}
   }
   function start(){
     if(running||muted||played||state.mode!=='city')return;
     running=true;played=true;store.set('wwaw-intro','played');
-    document.body.classList.remove('intro-waiting');
-    startAmbience();timers.push(setTimeout(playVoice,2200));
+    startAmbience();timers.push(setTimeout(playVoice,1600));
   }
   function stop(fade){
-    running=false;timers.forEach(clearTimeout);timers=[];
+    running=false;timers.forEach(clearTimeout);timers=[];if(ticker){clearInterval(ticker);ticker=null;}btn.classList.remove('nudge');
     if(voice){const v=voice;voice=null;let vol=v.volume;const f=setInterval(()=>{vol-=.1;if(vol<=0){clearInterval(f);v.pause();}else v.volume=vol;},fade?120:20);}
-    cap.hidden=true;document.body.classList.remove('intro-waiting');
+    cap.hidden=true;
     if(ctx){const c=ctx;try{master.gain.cancelScheduledValues(c.currentTime);master.gain.setValueAtTime(master.gain.value,c.currentTime);master.gain.linearRampToValueAtTime(0,c.currentTime+(fade?2.5:.3));}catch(e){}setTimeout(()=>c.close().catch(()=>{}),fade?2800:500);ctx=null;}
   }
-  btn.addEventListener('click',e=>{e.stopPropagation();muted=!muted;store.set('wwaw-sound',muted?'off':'on');paintButton();
+  btn.addEventListener('click',e=>{e.stopPropagation();
+    if(running&&!audible&&!muted){unlock();return;}
+    muted=!muted;store.set('wwaw-sound',muted?'off':'on');paintButton();
     if(muted)stop(false);else if(!played)start();});
-  const firstGesture=e=>{if(e.target.closest&&e.target.closest('#soundToggle'))return;start();if(played)['pointerdown','keydown'].forEach(t=>removeEventListener(t,firstGesture,true));};
+  ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#soundToggle'))return;unlock();},true));
   paintButton();
-  if(!played&&!muted){document.body.classList.add('intro-waiting');cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;
-    ['pointerdown','keydown'].forEach(t=>addEventListener(t,firstGesture,true));
-}
-  return {leaveCity(){if(running)stop(true);else if(!played){cap.hidden=true;}},enterCity(){if(!played&&!muted&&!running){cap.textContent='♪  Click anywhere to begin with sound';cap.hidden=false;}}};
+  if(!played&&!muted)setTimeout(start,900);
+  return {leaveCity(){if(running)stop(true);},enterCity(){}};
 })();
+$('list').addEventListener('scroll',()=>requestAnimationFrame(drawConnector),{passive:true});
+addEventListener('resize',()=>requestAnimationFrame(drawConnector));
+(()=>{const dock=document.createElement('div');dock.id='navDock';
+  const wrap=mapNode.parentElement;
+  for(const el of [document.getElementById('cityPerspective'),document.getElementById('modes'),document.querySelector('.mapbuttons'),document.querySelector('.view-toggle')])if(el)dock.appendChild(el);
+  wrap.appendChild(dock);})();
 $('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
 $('eventsTab').addEventListener('click',()=>setTimeout(fitWalk,0));
 renderDerive();
