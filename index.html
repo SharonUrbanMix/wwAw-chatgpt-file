@@ -430,6 +430,17 @@ body.sel-tour .item.acc-open,body.sel-tour .acc{border-color:var(--acc)!importan
 @keyframes city-beacon{0%{stroke-width:1.5px}50%{stroke-width:4px;stroke:#e3423455}100%{stroke-width:1.5px}}
 .g-dot.sel{width:15px!important;height:15px!important;background:var(--acc)!important;border:2.5px solid #fff!important;box-shadow:0 0 0 1.5px var(--acc),0 2px 8px #0004!important;z-index:4;animation:none!important}
 .mfoot .bc-ground{width:40px;height:14px;left:-20px;top:-7px}
+#navDock{left:17px!important;right:auto!important;bottom:17px!important;align-items:stretch;gap:6px;flex-wrap:wrap;max-width:calc(100% - 34px)}
+#navDock>*{height:32px;box-sizing:border-box}
+#navDock .legend{display:flex;align-items:center;gap:12px;padding:0 10px;font-size:11px}
+#navDock button,#navDock .city-perspective button,#navDock #modes button,#navDock .view-toggle button,#navDock .mapbuttons button{height:32px!important;min-width:32px;padding:0 11px!important;font:600 11.5px system-ui!important;letter-spacing:.04em;line-height:1!important;background:var(--surface);color:var(--ink);border:1px solid var(--ink)!important;box-shadow:none!important}
+#navDock #modes,#navDock .city-perspective,#navDock .mapbuttons,#navDock .view-toggle{display:flex;height:32px;border:0!important;box-shadow:none!important;background:none!important;padding:0!important}
+#navDock #modes button+button,#navDock .city-perspective button+button,#navDock .mapbuttons button+button,#navDock .view-toggle button+button{border-left:0!important}
+#navDock button[aria-pressed="true"],#navDock .view-toggle button.active,#navDock .view-toggle [aria-current="true"]{background:var(--ink)!important;color:#fff!important}
+#navDock .view-toggle{border-radius:0!important;overflow:visible!important}
+#navDock .view-toggle button{text-transform:uppercase}
+body[data-view="city"] #navDock{bottom:30px!important}
+@media(max-width:710px){#navDock .legend{display:none}}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -1705,7 +1716,7 @@ function fitWalk(){
 
 /* ---------- Intro sound: generated city ambience + voiceover, first visit only ---------- */
 window.wwawIntro=(()=>{
-  const CUES=[0,4.92,11.0,18.38,25.24,34.46,41.42,51.89,58.86]; // caption start times in audio/intro-voice.mp3
+  const CUES=[0,2.62,8.67,18.43,25.07,33.96,40.75,50.9,57.4]; // caption start times in audio/intro-voice.mp3
   let voice=null;
   const LINES=[
     "Welcome to wwAw, the Worldwide Art Web.",
@@ -1754,12 +1765,12 @@ window.wwawIntro=(()=>{
     for(const n of pref){const v=vs.find(x=>x.name.includes(n));if(v)return v;}return vs[0]||null;}
   function duck(on){if(master&&ctx)master.gain.linearRampToValueAtTime(on?.45:.9,ctx.currentTime+.6);}
   let audible=false,t0=0,ticker=null,shown=-1;
-  const DURATION=62.8;
+  const DURATION=61.2;
   function showAt(t){let i=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k])i=k;if(i!==shown){shown=i;cap.textContent=LINES[i];cap.hidden=false;}}
   function finish(){if(!running)return;duck(false);cap.hidden=true;btn.classList.remove('nudge');if(ticker)clearInterval(ticker);timers.push(setTimeout(()=>stop(true),audible?6000:300));}
   function playVoice(){
     if(!running||muted)return;
-    voice=new Audio('audio/intro-voice.mp3');voice.preload='auto';
+    voice=new Audio('audio/intro-voice.mp3?v=2');voice.preload='auto';
     t0=performance.now();shown=-1;showAt(0);
     voice.addEventListener('timeupdate',()=>{if(audible)showAt(voice.currentTime);});
     voice.addEventListener('ended',finish);
@@ -1798,7 +1809,7 @@ $('list').addEventListener('scroll',()=>requestAnimationFrame(drawConnector),{pa
 addEventListener('resize',()=>requestAnimationFrame(drawConnector));
 (()=>{const dock=document.createElement('div');dock.id='navDock';
   const wrap=mapNode.parentElement;
-  for(const el of [document.getElementById('cityPerspective'),document.getElementById('modes'),document.querySelector('.mapbuttons'),document.querySelector('.view-toggle')])if(el)dock.appendChild(el);
+  for(const el of [document.querySelector('.legend'),document.getElementById('cityPerspective'),document.getElementById('modes'),document.querySelector('.mapbuttons'),document.querySelector('.view-toggle')])if(el)dock.appendChild(el);
   wrap.appendChild(dock);})();
 $('walkNights').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b){state.night=b.dataset.night;state.selected=null;update();fitWalk();}});
 $('eventsTab').addEventListener('click',()=>setTimeout(fitWalk,0));
