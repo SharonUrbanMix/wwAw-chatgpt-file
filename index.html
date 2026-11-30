@@ -424,6 +424,10 @@ body.sel-tour .item.acc-open,body.sel-tour .acc{border-color:var(--acc)!importan
 .tk-links{display:flex;justify-content:space-between;margin:10px 0 0;padding:9px 14px 11px;border-top:1px solid var(--line);font:600 12px system-ui}
 .tk-links a{color:var(--ink);text-decoration:none}.tk-links a:hover{text-decoration:underline}
 .tk-links .tk-join{color:var(--acc)}
+.drift-arrow{cursor:pointer;transition:fill .25s ease,filter .25s ease}
+.drift-arrow:hover,.drift-arrow:focus-visible{fill:#e34234;filter:drop-shadow(0 0 6px #e3423466);outline:none}
+.city-tour-dot{stroke:#fff;stroke-width:1.5px;animation:city-beacon 2.2s ease-out infinite}
+@keyframes city-beacon{0%{stroke-width:1.5px}50%{stroke-width:4px;stroke:#e3423455}100%{stroke-width:1.5px}}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -1071,7 +1075,7 @@ const patches = artDistricts.map(([name,,,dx,dy])=>{
 });
 function svgNode(tag,attrs={},txt='') {
   const el=document.createElementNS(svgNS,tag);
-  for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+  for(const [key,val] of Object.entries(attrs))if(val!=null)el.setAttribute(key,val);
   if(txt)el.textContent=txt;
   return el;
 }
@@ -1206,10 +1210,13 @@ function drawAtlas() {
   }
   if(city3D)drawCityBuildings(sheet,w,h,projectMeters,scale,rotation,visible);
   const shownNames=new Set(visible.map(p=>p.name));
-  for(const [from,to,bend] of [['Chelsea','Tribeca',35],['Upper East Side','Long Island City',-37],['Greenpoint','Williamsburg',-25],['Williamsburg','Bushwick',-22]]) {
+  for(const [from,to,bend] of [['Upper East Side','Chelsea',-30],['Chelsea','Tribeca',35],['Upper East Side','Long Island City',-37],['Greenpoint','Williamsburg',-25],['Williamsburg','Bushwick',-22]]) {
     if(!shownNames.has(from)||!shownNames.has(to))continue;
     const a=project(districtsByName.get(from).slice(1)),b=project(districtsByName.get(to).slice(1));
-    sheet.append(svgNode('path',{d:sweptArrow(a,b,bend*(mobile?.55:1)),fill:'#2447ff','pointer-events':'none'}));
+    const arr=svgNode('path',{d:sweptArrow(a,b,bend*(mobile?.55:1)),class:'drift-arrow',fill:'#2447ff','aria-label':'Drift from '+from+' to '+to,role:'button',tabindex:'0'});
+    arr.append(svgNode('title',{},'Drift: '+from+' → '+to));
+    arr.addEventListener('click',e=>{e.stopPropagation();chooseDistrict(to);});
+    sheet.append(arr);
   }
   for(const [label,location] of [['Hudson River',[-74.034,40.744]],['East River',[-73.977,40.736]],['Central Park',[-73.968,40.786]]]){
     const [x,y]=project(location);
@@ -1234,12 +1241,12 @@ function drawAtlas() {
   }
   const pins=[...baseGalleries(),...(state.tab==='events'?eventResults().map(e=>byId.get(e.gallery)):[])];
   const inDistrict=new Set(state.district?districtGalleries(state.district[0]):[]);
-  for(const g of new Set([...pins,state.selected])){
+  for(const g of [...new Set([...pins,state.selected])].sort((a,b)=>(!!a?.tour)-(!!b?.tour))){
     if(!g?.coord)continue;
     const [x,y]=project(g.coord);
     if(x<0||x>w||y<0||y>h)continue;
     const selected=g===state.selected;
-    const dot=svgNode('circle',{cx:x,cy:y,r:selected?6:(state.query||state.directory||inDistrict.has(g)?4:3),fill:selected?'#ff604d':'#0a2bff',stroke:'#ffffff','stroke-width':selected?1.5:1,'aria-label':g.name,cursor:'pointer'});
+    const dot=svgNode('circle',{cx:x,cy:y,r:selected?6:(g.tour?5:(state.query||state.directory||inDistrict.has(g)?4:3)),fill:selected?'#ff604d':(g.tour?'#e34234':'#0a2bff'),class:g.tour?'city-tour-dot':null,stroke:'#ffffff','stroke-width':selected?1.5:1,'aria-label':g.name,cursor:'pointer'});
     dot.append(svgNode('title',{},g.name));
     dot.addEventListener('click',()=>selectGallery(g,false));
     if(eventIds.has(g.id))sheet.append(svgNode('circle',{cx:x,cy:y,r:(selected?6:4)+3.5,fill:'none',stroke:'#e34234','stroke-width':2,'pointer-events':'none'}));
@@ -1708,6 +1715,8 @@ window.wwawIntro=(()=>{
     "The map is yours to drift through. Begin anywhere."
   ];
   const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+  const force=/[?&]intro\b/.test(location.search);
+  if(force){store.set('wwaw-intro','');store.set('wwaw-sound','on');}
   let muted=store.get('wwaw-sound')==='off', played=store.get('wwaw-intro')==='played';
   let ctx=null,master=null,timers=[],running=false,lineIdx=0,speaking=false;
   const cap=$('introCaption'),btn=$('soundToggle');
@@ -1773,6 +1782,7 @@ window.wwawIntro=(()=>{
   }
   btn.addEventListener('click',e=>{e.stopPropagation();
     if(running&&!audible&&!muted){unlock();return;}
+    if(!running&&!muted&&played&&state.mode==='city'){played=false;start();return;}
     muted=!muted;store.set('wwaw-sound',muted?'off':'on');paintButton();
     if(muted)stop(false);else if(!played)start();});
   ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#soundToggle'))return;unlock();},true));
