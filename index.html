@@ -441,6 +441,18 @@ body.sel-tour .item.acc-open,body.sel-tour .acc{border-color:var(--acc)!importan
 #navDock .view-toggle button{text-transform:uppercase}
 body[data-view="city"] #navDock{bottom:30px!important}
 @media(max-width:710px){#navDock .legend{display:none}}
+.g-dot.event{box-shadow:0 0 0 2px #171719!important}
+.g-dot.tour.event{outline-color:#171719!important}
+.g-dot.tour{background:#e34234!important;animation:tour-beacon-v 2.2s ease-out infinite!important}
+@keyframes tour-beacon-v{0%{box-shadow:0 0 0 0 #e34234aa,0 0 8px #e3423488}100%{box-shadow:0 0 0 14px #e3423400,0 0 8px #e3423488}}
+.legend .lg-glow{background:#e34234!important;box-shadow:0 0 0 3px #e3423444!important}
+.g-dot.sel:not(.tour){background:#001a99!important;box-shadow:0 0 0 1.5px #001a99,0 2px 8px #0004!important}
+.g-dot.tour.sel{background:#e34234!important}
+.derive-panel .n,.derive-stop{background:#171719!important;box-shadow:0 0 0 1px #171719!important}
+.walk-nights button span{background:#171719!important}
+.event-pin{border-color:#171719!important}.event-pin b{color:#171719!important}
+.event-pin:after{border-left-color:#171719!important}.event-pin:before{background:#171719!important}
+.card .status::before{background:var(--muted)!important}
 </style>
 <style>
 #googlePilot{box-sizing:border-box;width:min(1120px,96vw);max-width:none;padding:0;border:1px solid #171719;background:#f7f3eb;color:#171719;max-height:94dvh;overflow:auto}
@@ -582,7 +594,7 @@ const boroughs = [[[[-74.05051,40.56642],[-74.0503,40.56642],[-74.05013,40.56641
 const $ = id => document.getElementById(id);
 const entranceArrow='<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="#e34234" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
 const arrow = '<svg viewBox="0 0 72 33" aria-hidden="true"><path fill="currentColor" d="M1 31C17 12 38 8 56 9L53 1 72 12 58 31 58 20C37 17 17 22 1 31Z"/></svg>';
-$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i><b class="lg-glow"></b> 3D tour</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #e34234"></i> Event</span>';
+$('legendTour').outerHTML='<span><i style="background:#0a2bff;border-color:#001a99"></i><b class="lg-glow"></b> 3D tour</span><span class="legend-event" hidden><i style="background:#c7d1ff;border:2px solid #171719"></i> Event</span>';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const center = [-74.00515,40.71845];
 const districts = [
@@ -1098,7 +1110,7 @@ function previewDistrict(name) {
   const x=(patch.box[0]+patch.box[2])/2,y=(patch.box[1]+patch.box[3])/2,r=Math.max(patch.rx,patch.ry)*1.15+60;
   const paths=cityRoads.filter(([,line])=>line.some(([a,b])=>Math.abs(a-x)<r&&Math.abs(b-y)<r)).map(([,line])=>pathFrom(line)).join('');
   return '<svg class="district-preview" aria-hidden="true" viewBox="'+[x-r,y-r,r*2,r*2].join(' ')+'"><defs><clipPath id="detail-district-clip"><path d="'+patch.path+'"/></clipPath></defs><path d="'+patch.path+'" fill="#c7d1ff"/><path d="'+paths+'" clip-path="url(#detail-district-clip)" stroke="white" stroke-width="17" fill="none"/>'+
-    districtGalleries(name).map(g=>{const [gx,gy]=meters(g.coord);return '<circle cx="'+Math.round(gx)+'" cy="'+Math.round(gy)+'" r="'+Math.round(r*.034)+'" fill="#0a2bff" stroke="white" stroke-width="'+Math.round(r*.011)+'"/>';}).join('')+'</svg>';
+    districtGalleries(name).map(g=>{const [gx,gy]=meters(g.coord);return '<circle cx="'+Math.round(gx)+'" cy="'+Math.round(gy)+'" r="'+Math.round(r*(g.tour?.045:.034))+'" fill="'+(g.tour?'#e34234':'#0a2bff')+'" stroke="white" stroke-width="'+Math.round(r*.011)+'"/>';}).join('')+'</svg>';
 }
 const districtKeys=new Set(districts.map(d=>d[0].toLowerCase()));
 function districtGalleries(name) {
@@ -1243,7 +1255,7 @@ function drawAtlas() {
     const label=svgNode('g',{role:'button',tabindex:'0','aria-label':name,'aria-pressed':String(active)});
     const hit=svgNode('circle',{cx:x,cy:y,r:13,fill:'transparent'});
     const leader=svgNode('path',{d:'M'+x+' '+y+'L'+lx+' '+ly,fill:'none',stroke:'#171719','stroke-width':1.15});
-    label.append(hit,leader,svgNode('circle',{cx:x,cy:y,r:3.5,fill:active?'#ff604d':'#171719',stroke:'#f7f3eb','stroke-width':1.4}));
+    label.append(hit,leader,svgNode('circle',{cx:x,cy:y,r:3.5,fill:active?'#0a2bff':'#171719',stroke:'#f7f3eb','stroke-width':1.4}));
     if(active){
       const sized=name.length*(mobile?7.3:9.5)+14;
       label.append(svgNode('rect',{x:left?lx-sized-2:lx+2,y:ly-13,width:sized,height:18,fill:'#2447ff'}));
@@ -1260,10 +1272,10 @@ function drawAtlas() {
     const [x,y]=project(g.coord);
     if(x<0||x>w||y<0||y>h)continue;
     const selected=g===state.selected;
-    const dot=svgNode('circle',{cx:x,cy:y,r:selected?6:(g.tour?5:(state.query||state.directory||inDistrict.has(g)?4:3)),fill:selected?'#ff604d':(g.tour?'#e34234':'#0a2bff'),class:g.tour?'city-tour-dot':null,stroke:'#ffffff','stroke-width':selected?1.5:1,'aria-label':g.name,cursor:'pointer'});
+    const dot=svgNode('circle',{cx:x,cy:y,r:selected?6:(g.tour?5:(state.query||state.directory||inDistrict.has(g)?4:3)),fill:g.tour?'#e34234':(selected?'#001a99':'#0a2bff'),class:g.tour?'city-tour-dot':null,stroke:'#ffffff','stroke-width':selected?1.5:1,'aria-label':g.name,cursor:'pointer'});
     dot.append(svgNode('title',{},g.name));
     dot.addEventListener('click',()=>selectGallery(g,false));
-    if(eventIds.has(g.id))sheet.append(svgNode('circle',{cx:x,cy:y,r:(selected?6:4)+3.5,fill:'none',stroke:'#e34234','stroke-width':2,'pointer-events':'none'}));
+    if(eventIds.has(g.id))sheet.append(svgNode('circle',{cx:x,cy:y,r:(selected?6:4)+3.5,fill:'none',stroke:'#171719','stroke-width':1.6,'pointer-events':'none'}));
     sheet.append(dot);
   }
   atlas.replaceChildren(sheet);
@@ -1537,12 +1549,12 @@ function installLayers() {
   const add=(id,type,source,paint)=>map.addLayer({id,type,source,paint});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.24,position:[1.5,210,38]});
   add('building-plan','fill','footprints',{'fill-color':'#eeeeee','fill-opacity':.92,'fill-outline-color':'#c9c9c9'});
-  add('ground-glow','circle','glow',{'circle-color':['case',['get','event'],'#e34234','#0a2bff'],'circle-radius':['interpolate',['linear'],['zoom'],14,16,17,46,19,110,22,200],'circle-blur':.9,'circle-opacity':.42,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
+  add('ground-glow','circle','glow',{'circle-color':['case',['get','tour'],'#0a2bff',['get','event'],'#5b6ff2','#0a2bff'],'circle-radius':['interpolate',['linear'],['zoom'],14,16,17,46,19,110,22,200],'circle-blur':.9,'circle-opacity':.42,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
   map.addLayer({id:'ghost-fill',type:'fill',source:'footprints',filter:['in',['get','bid'],['literal',[]]],paint:{'fill-color':'#eeeeee','fill-opacity':.85}});
   map.addLayer({id:'ghost-line',type:'line',source:'footprints',filter:['in',['get','bid'],['literal',[]]],paint:{'line-color':'#a9a9a9','line-width':1.2,'line-dasharray':[3,2]}});
   add('building-3d','fill-extrusion','footprints',{'fill-extrusion-color':'#e8e8e8','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.79,'fill-extrusion-vertical-gradient':true});
   add('gallery-plan','fill','highlights',{'fill-color':galleryColor,'fill-opacity':1});
-  add('gallery-border','line','highlights',{'line-color':['case',['get','event'],'#e34234',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','event'],2.5,['get','selected'],2.5,1]});
+  add('gallery-border','line','highlights',{'line-color':['case',['get','event'],'#171719',['get','tour'],'#001a99','#6f82d9'],'line-width':['case',['get','event'],2.5,['get','selected'],2.5,1]});
   add('gallery-3d','fill-extrusion','highlights',{'fill-extrusion-color':galleryColor,'fill-extrusion-height':['+',['get','height'],.6],'fill-extrusion-vertical-gradient':true});
   map.addSource('derive',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:derive.line},properties:{}}});
   map.addLayer({id:'derive-casing',type:'line',source:'derive',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],14,5,18,13],'line-opacity':.9}});
