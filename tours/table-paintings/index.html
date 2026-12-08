@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>try{if(/[?&]preview(=1|=true)?(&|$)/.test(location.search))document.documentElement.classList.add('preview')}catch(e){}</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jack Beal, Table Paintings, 1965 to 1970 · 3D tour · GalleryMix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<style>
+:root{--ink:#111;--mute:#777;--line:#dcdcdc;--bg:#fff;--serif:'Instrument Serif',Georgia,serif;--sans:'Inter Tight',system-ui,-apple-system,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+a:hover{opacity:.6}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.tl{font-family:var(--sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.it{font-family:var(--serif);font-style:italic;font-weight:400}
+/* landing */
+header.site{display:flex;align-items:baseline;justify-content:space-between;padding:22px 40px;border-bottom:1px solid var(--line);gap:20px;flex-wrap:wrap}
+header.site .name{font-size:19px;font-weight:500;letter-spacing:.01em}
+header.site nav{display:flex;gap:28px}
+header.site nav a{border:0}
+.concept{padding:8px 40px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:56px 40px 64px;border-bottom:1px solid var(--line);align-items:end}
+.hero .k{color:var(--mute)}
+.hero h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(56px,8vw,124px);line-height:.92;margin:14px 0 22px;letter-spacing:-.01em}
+.hero .artist{font-size:22px;font-weight:500;margin-top:16px}
+.hero .meta{font-size:15px;color:#333}
+.enter{display:inline-block;margin-top:30px;font-size:17px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.hero figure{cursor:pointer}
+.hero figure img{width:100%;max-height:68vh;object-fit:contain;object-position:right bottom;display:block}
+.hero figcaption{font-size:12px;color:var(--mute);margin-top:8px;text-align:right}
+.cols{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:48px;padding:48px 40px;border-bottom:1px solid var(--line)}
+.cols h2,.plansec h2{font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+.cols p{margin-bottom:12px;max-width:56ch}
+.cols .src{font-size:12px;color:var(--mute)}
+.checklist{list-style:none}
+.checklist li{display:grid;grid-template-columns:22px 44px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center;font-size:13.5px}
+.checklist li:hover{background:#fafafa}
+.checklist img{width:44px;height:44px;object-fit:cover;display:block}
+.checklist .n{color:var(--mute);font-size:12px}
+.checklist .t{font-family:var(--serif);font-style:italic;font-size:17px}
+.checklist .s{color:var(--mute);font-size:12px}
+.notin{margin-top:18px;font-size:12.5px;color:#555}
+.notin span{display:block;padding:3px 0}
+.plansec{padding:48px 40px;border-bottom:1px solid var(--line)}
+.plansec .sub{color:var(--mute);font-size:13px;margin:-8px 0 18px;max-width:80ch}
+.plansec svg{width:100%;height:auto;display:block}
+footer{padding:28px 40px 60px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:820px){
+ header.site,.concept,.hero,.cols,.plansec,footer{padding-left:20px;padding-right:20px}
+ header.site nav{gap:16px;font-size:13px}
+ .hero{grid-template-columns:1fr;padding-top:32px}
+ .hero figure{order:-1}
+ .cols{grid-template-columns:1fr;gap:36px}
+}
+/* plan */
+.pl-wall{fill:#111}
+.pl-inf{fill:url(#hatch);stroke:#111;stroke-width:.03}
+.pl-floor{fill:#fff}
+#plan-tour .pl-floor{cursor:crosshair}
+.pl-off{fill:url(#hatch2)}
+.pl-art{fill:#9a9a9a}
+.pl-num circle{fill:#fff;stroke:#111;stroke-width:.03;cursor:pointer}
+.pl-num text{font-family:var(--sans);font-size:.3px;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:500}
+.pl-num:hover circle,.pl-num.on circle{fill:#111}
+.pl-num:hover text,.pl-num.on text{fill:#fff}
+.pl-dim{stroke:#111;stroke-width:.018;fill:none}
+.pl-dimt{font-family:var(--sans);font-size:.27px;text-anchor:middle;fill:#111}
+.pl-room{font-family:var(--sans);text-anchor:middle;fill:#111}
+.pl-note{font-family:var(--sans);font-size:.2px;fill:#555}
+/* info overlay (former landing page) */
+#info{position:fixed;inset:0;z-index:70;background:#fff;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+#info.on{display:block}
+#info .ix{position:sticky;top:0;float:right;z-index:2;margin:14px 22px 0 0;font-size:13px;background:#fff;padding:4px 0;border-bottom:1px solid #111}
+#welcome{position:absolute;left:22px;bottom:78px;max-width:820px;z-index:3;transition:opacity .6s;color:#111;text-shadow:0 0 18px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
+#welcome .tl{color:#444}
+#welcome .wa{font-size:20px;font-weight:500;margin-top:8px}
+#welcome .wt{font-family:var(--serif);font-style:italic;font-size:clamp(46px,6.4vw,92px);line-height:.95;margin:4px 0 12px}
+#welcome .wd{font-size:14px;color:#222}
+#welcome .wb{display:flex;gap:22px;margin-top:18px;font-size:15px}
+#welcome .wb button{border-bottom:1px solid #111;padding-bottom:2px}
+#welcome.off{opacity:0;pointer-events:none}
+.tbar .gal{font-size:15px;font-weight:500}
+.tbar .gal span{font-weight:400;color:#666;font-size:13px;margin-left:6px}
+.tbar .r a{border-bottom:0}
+/* tour */
+#tour{position:fixed;inset:0;background:#dedcd7;z-index:50;display:none;overflow:hidden}
+#tour.on{display:block}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.tbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;pointer-events:none;gap:12px}
+.tbar>*{pointer-events:auto}
+.tbar .ttl{font-size:13px}
+.tbar .ttl b{font-weight:500}
+.tbar .ttl i{font-family:var(--serif);font-size:16px}
+.tbar .r{display:flex;gap:18px;font-size:13px}
+.tbar .r button.on{border-bottom:1px solid #111}
+.gmline{position:absolute;left:22px;top:44px;font-size:11px;color:#555;pointer-events:none}
+.bbar{position:absolute;left:0;right:0;bottom:0;padding:14px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(to top,rgba(255,255,255,.82),rgba(255,255,255,0));font-size:13px}
+.dots{display:flex;gap:7px;flex-wrap:wrap;max-width:34%}
+.dots i{width:7px;height:7px;border-radius:50%;background:#bbb;cursor:pointer;display:block}
+.dots i.on{background:#111}
+.nav{display:flex;align-items:center;gap:14px;min-width:0}
+.nav button{font-size:18px;line-height:1;padding:2px 6px}
+.nav .cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .cur .num{font-variant-numeric:tabular-nums;color:#555;margin-right:8px}
+.nav .cur .it{font-size:17px}
+.acts{display:flex;gap:18px}
+.acts button.on{border-bottom:1px solid #111}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:#333;background:rgba(255,255,255,.85);padding:10px 16px;pointer-events:none;transition:opacity .6s;text-align:center}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#555;background:#eceae6;z-index:5}
+/* label panel */
+#panel{position:absolute;top:0;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .35s ease;overflow-y:auto;z-index:6;padding:22px 24px 40px}
+#panel.on{transform:none}
+#panel .x{position:absolute;right:14px;top:12px;font-size:20px}
+#panel img{width:100%;display:block;margin:18px 0 16px;background:#f3f3f3}
+#panel .a{font-weight:500}
+#panel .t{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.05;margin:2px 0 6px;outline:none}
+#panel .t:focus{background:#fafafa}
+#panel .ym{color:#444;font-size:13.5px;outline:none}
+#panel .d{margin:16px 0;font-size:14px;color:#222}
+#panel dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+#panel dt{color:var(--mute)}
+#panel .pal{display:flex;gap:0;margin:16px 0 4px;height:18px}
+#panel .pal span{flex:1}
+#panel textarea{width:100%;min-height:70px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:inherit;font-size:13px;padding:8px 0;resize:vertical;outline:none;margin-top:14px}
+#panel .lnk{display:flex;gap:18px;margin-top:16px;font-size:13px;flex-wrap:wrap}
+#panel .lnk button{border-bottom:1px solid #111}
+#panel .src{font-size:11px;color:var(--mute);margin-top:14px}
+/* plan sheet in tour */
+#sheet{position:absolute;left:22px;bottom:64px;width:420px;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:10px 12px 8px;z-index:4;display:none}
+#sheet.on{display:block}
+#sheet.big{left:22px;right:22px;top:70px;bottom:70px;width:auto;display:flex;flex-direction:column}
+#sheet.big svg{flex:1;height:100%}
+#sheet .h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+#sheet .h button{border-bottom:1px solid #111;margin-left:12px}
+#sheet svg{width:100%;height:auto;display:block}
+#tip{position:fixed;pointer-events:none;z-index:80;background:#fff;border:1px solid var(--line);padding:6px;font-size:11.5px;display:none;width:150px}
+#tip img{width:100%;display:block;margin-bottom:4px}
+@media (max-width:760px){
+ #panel{width:100%;top:auto;height:62%;border-left:0;border-top:1px solid var(--line);transform:translateY(100%)}
+ #panel.on{transform:none}
+ #sheet{left:10px;right:10px;width:auto;bottom:96px}
+ #sheet.big{left:8px;right:8px;top:60px;bottom:96px}
+ .bbar{flex-wrap:wrap;padding:10px 14px 14px;gap:8px}
+ .dots{max-width:100%;order:3;width:100%;justify-content:center}
+ .tbar{padding:12px 14px}
+ .tbar .hm{display:none}
+ .tbar .r{gap:14px}
+ #welcome{left:16px;right:16px;bottom:118px}
+ .tbar .gal span{display:none}
+ .gmline{top:44px}
+ #welcome .wt{font-size:48px}
+ .gmline{left:14px;top:38px}
+}
+
+/* keep clear of the hosting badge in the bottom right corner */
+.bbar{padding-right:236px}
+#panel{left:0;right:auto;border-left:0;border-right:1px solid var(--line);transform:translateX(-100%)}
+#panel.on{transform:none}
+@media (max-width:820px){.bbar{padding-right:22px;padding-bottom:64px}}
+@media (max-width:760px){#panel{top:0;bottom:auto;height:62%;border-right:0;border-top:0;border-bottom:1px solid var(--line);transform:translateY(-100%)}#panel.on{transform:none}}
+@media (max-width:760px){.bbar{padding-right:16px}}
+
+/* link back to the Worldwide Art Web map, International Klein Blue */
+#wwaw{position:absolute;left:22px;top:72px;z-index:5;color:#002FA7;border-bottom:1.5px solid #002FA7;font-size:14px;font-weight:600;letter-spacing:.01em;padding-bottom:1px;text-shadow:0 0 10px rgba(255,255,255,.9)}
+#wwaw:hover{opacity:.7}
+@media (max-width:760px){#wwaw{left:16px;top:66px;font-size:13px}}
+
+/* preview mode (?preview=1): live 3D only, no text, for map cards */
+html.preview .tbar,html.preview .gmline,html.preview #wwaw,html.preview #welcome,html.preview .bbar,html.preview #hint,html.preview #sheet,html.preview #panel,html.preview #tip,html.preview #info{display:none!important}
+
+/* highlighter labels over the 3D (replaces the white glow) */
+#welcome{text-shadow:none!important}
+#welcome .tl,#welcome .wa,#welcome .wt,#welcome .wd{width:fit-content;background:#cdd3fb;padding:3px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#welcome .wa{margin-top:10px}
+#welcome .wt{letter-spacing:.05em;padding:4px 16px 8px;margin:6px 0 6px}
+#welcome .wd{margin-top:0}
+#welcome .wb button{background:#cdd3fb;padding:6px 12px}
+#welcome .wb{gap:10px}
+#wwaw{text-shadow:none!important;border-bottom:0!important;background:#cdd3fb;padding:4px 12px}
+#wwaw:hover{opacity:1;background:#002FA7;color:#fff}
+
+/* wwAw touches: light blue highlights, Klein blue for active, vermilion accents (same palette as the map) */
+:root{--wl:#c7d1ff;--wk:#002FA7;--wv:#e34234}
+#welcome .tl,#welcome .wa,#welcome .wt,#welcome .wd,#welcome .wb button{background:var(--wl)!important}
+#welcome .tl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wv);margin-right:8px;vertical-align:1px}
+#welcome #wstep{background:var(--wk)!important;color:#fff!important}
+#welcome #wstep:hover{background:#001a99!important}
+#wwaw{background:var(--wl)!important;color:var(--wk)!important;font:600 14px/1.2 'Inter Tight',Inter,system-ui,sans-serif!important;letter-spacing:.01em!important;padding:4px 12px!important;border:0!important;text-shadow:none!important;text-decoration:none!important}
+#wwaw:hover{background:var(--wk)!important;color:#fff!important;opacity:1!important}
+.dots i.on,.th.on::before{background:var(--wk)!important}
+.pl-num.on circle,svg.plan .pt.on circle{fill:var(--wk)!important;stroke:var(--wk)!important}
+.pl-num:hover circle,svg.plan .pt:hover circle,svg.plan .pt.hv circle,.pl-num.hv circle{fill:var(--wv)!important;stroke:var(--wv)!important}
+.pl-num:hover text,svg.plan .pt:hover text,svg.plan .pt.hv text{fill:#fff!important}
+.acts button.on,.tbar .r button.on{border-bottom:2px solid var(--wv)!important}
+.tools button.on,#top .mn button.on,#plan .pc button.on{text-decoration-color:var(--wv)!important;text-decoration-thickness:2px!important}
+::selection{background:var(--wl)}
+</style>
+</head>
+<body>
+<div id="info" aria-label="About the exhibition">
+<button class="ix" id="iclose">Back to the tour &times;</button>
+<header class="site">
+ <div class="name">George Adams Gallery <span style="color:#777;font-weight:400;font-size:14px">&nbsp;38 Walker St</span></div>
+ <nav class="tl"><a href="#about">Exhibition</a><a href="#artist">Artist</a><a href="#works">Works</a><a href="#visit">Visit</a></nav>
+ <a class="tl" href="https://georgeadamsgallery.com" target="_blank" rel="noopener">Inquire ↗</a>
+</header>
+<div class="concept">Concept tour by GalleryMix · not an official gallery page</div>
+<section class="hero">
+ <div>
+  <div class="tl k">Now on view</div>
+  <div class="artist">Jack Beal</div>
+  <h1>Table Paintings, 1965 to 1970</h1>
+  <div class="meta">November 4 to December 19, 2026<br>38 Walker Street, New York</div>
+  <button class="enter" data-enter="0">Back into the exhibition &rarr;</button>
+ </div>
+ <figure data-enter="1"><img src="art/w02.jpg" alt="Jack Beal, Work 02"><figcaption>Jack Beal, <span class="it">Work 02</span></figcaption></figure>
+</section>
+<section class="cols">
+ <div id="about">
+  <h2>About the exhibition</h2>
+  <p>A focused look at the table paintings Jack Beal made in the late 1960s. Tables, chairs and the odd figure are flattened into hard, bright planes of orange, red, blue and green, seen from steep, shifting angles.</p><p>The group catches Beal at the turn from abstraction toward the realism he became known for: everyday furniture, painted like a stage set.</p>
+  <p class="src">Summarised in our own words from the gallery's announcement and public listings. Work titles are not matched yet: each work is numbered in scan order, and you can type the real title on its label.</p>
+  <h2 id="artist" style="margin-top:34px">Artist</h2>
+  <p>Jack Beal (1931 to 2013) was an American painter, a leading figure of the new realism of the 1970s, known for crowded interiors, still lifes and large public murals.</p>
+ </div>
+ <div id="works">
+  <h2>Works in the tour</h2>
+  <ul class="checklist" id="checklist"></ul>
+ </div>
+ <div id="visit">
+  <h2>Visit</h2>
+  <p>George Adams Gallery<br>38 Walker Street<br>New York, NY 10013</p>
+  <p>Through December 19, 2026</p>
+  <p>Check opening hours on the <a href="https://georgeadamsgallery.com" target="_blank" rel="noopener">gallery's website</a>.</p>
+  <h2 style="margin-top:34px">The tour</h2>
+  <p style="font-size:13.5px">Built from an iPhone LiDAR room scan made on December 5, 2026 and one photo per work. Walls, openings, windows and the floor outline come from the scan. Where the scan has gaps along the outer edge, the wall is completed from the scanned floor outline and shown hatched on the plan. Works hang where they were tapped during the scan; their sizes are estimated from the photos.</p>
+  <p><button class="enter" data-enter="0" style="margin-top:6px">Back into the tour &rarr;</button></p>
+ </div>
+</section>
+<section class="plansec">
+ <h2>Ground floor plan</h2>
+ <p class="sub">Click a number to go straight to that work in the tour. Black walls are scanned; hatched walls are inferred from the scanned floor outline.</p>
+ <div id="plan-land"></div>
+</section>
+<footer><span>Concept tour by GalleryMix. Not affiliated with or endorsed by George Adams Gallery or the artists. All works © the artists.</span><span>Scan: December 5, 2026 · Units: metres</span></footer>
+</div>
+
+<div id="tour" class="on" aria-label="3D tour">
+ <canvas id="c" tabindex="0"></canvas>
+ <div id="loading">Hanging the show…</div>
+ <div class="tbar">
+  <div class="ttl"><span class="gal">George Adams Gallery <span>38 Walker St</span></span></div>
+  <div class="r"><button data-info="about">Exhibition</button><button data-info="works">Works</button><button data-info="visit" class="hm">Visit</button><button id="bplan">Plan</button><button id="btop" class="hm">Top view</button><a href="https://georgeadamsgallery.com" target="_blank" rel="noopener" class="hm">Inquire ↗</a></div>
+ </div>
+ <a id="wwaw" href="/?g=george-adams-gallery">&larr; Back to Tribeca</a>
+ <div class="gmline">Concept tour by GalleryMix · not an official gallery page</div>
+ <div id="welcome"><div class="tl">Now on view</div><div class="wa">Jack Beal</div><div class="wt">Table Paintings, 1965 to 1970</div><div class="wd">November 4 to December 19, 2026 · 38 Walker Street, New York</div><div class="wb"><button id="wstep">Step inside &rarr;</button><button data-info="about">About the show</button></div></div>
+ <div class="hint" id="hint" style="opacity:0">Drag to look · WASD or arrows to walk<br>Click the floor to walk there · click a work to view it</div>
+ <div id="sheet"><div class="h"><span class="tl">Ground floor plan</span><span><button id="senl">Enlarge</button><button id="sclose">Close</button></span></div><div id="plan-tour"></div></div>
+ <div class="bbar">
+  <div class="dots" id="dots"></div>
+  <div class="nav"><button id="prev" aria-label="Previous">&lsaquo;</button><div class="cur" id="cur"></div><button id="next" aria-label="Next">&rsaquo;</button></div>
+  <div class="acts"><button id="play">Play</button><button id="blabel">Label</button></div>
+ </div>
+ <aside id="panel"></aside>
+</div>
+<div id="tip"></div>
+
+<script>
+window.SCENE={"walls": [{"a": [4.666, -3.267], "b": [4.67, -2.924], "t": 0.15, "out": [1.0, -0.012], "h": 2.709, "kind": "scan"}, {"a": [4.68, -2.104], "b": [4.731, 2.232], "t": 0.15, "out": [1.0, -0.012], "h": 2.709, "kind": "scan"}, {"a": [4.168, 2.251], "b": [1.24, 2.352], "t": 0.15, "out": [0.034, 0.999], "h": 2.103, "kind": "scan"}, {"a": [1.24, 2.352], "b": [1.23, 1.85], "t": 0.15, "out": [1.0, -0.02], "h": 2.709, "kind": "scan"}, {"a": [-1.79, 1.922], "b": [-1.789, 3.275], "t": 0.15, "out": [-1.0, 0.001], "h": 2.709, "kind": "scan"}, {"a": [-1.446, 1.747], "b": [1.23, 1.85], "t": 0.15, "out": [-0.038, 0.999], "h": 2.709, "kind": "scan"}, {"a": [-1.446, 1.747], "b": [-1.453, 1.922], "t": 0.15, "out": [-0.999, -0.04], "h": 2.709, "kind": "scan"}, {"a": [-1.79, 1.922], "b": [-1.453, 1.922], "t": 0.15, "out": [-0.0, 1.0], "h": 2.709, "kind": "scan"}, {"a": [-1.789, 3.275], "b": [-4.73, 3.239], "t": 0.15, "out": [-0.012, 1.0], "h": 2.103, "kind": "scan"}, {"a": [-4.73, 3.239], "b": [-4.731, 1.872], "t": 0.15, "out": [-1.0, 0.001], "h": 2.709, "kind": "scan"}, {"a": [-4.731, 1.026], "b": [-4.732, -1.91], "t": 0.15, "out": [-1.0, 0.0], "h": 2.709, "kind": "scan"}, {"a": [1.603, -3.2], "b": [4.666, -3.267], "t": 0.15, "out": [-0.022, -1.0], "h": 2.709, "kind": "scan"}, {"a": [-4.732, -1.91], "b": [0.044, -1.827], "t": 0.15, "out": [0.017, -1.0], "h": 2.709, "kind": "scan"}, {"a": [0.906, -1.812], "b": [0.971, -1.811], "t": 0.15, "out": [0.015, -1.0], "h": 2.709, "kind": "scan"}, {"a": [0.984, -2.57], "b": [1.603, -3.2], "t": 0.15, "out": [-0.713, -0.701], "h": 2.709, "kind": "scan"}, {"a": [0.974, -2.015], "b": [0.971, -1.811], "t": 0.15, "out": [1.0, 0.015], "h": 2.709, "kind": "scan"}, {"a": [-4.747, -3.294], "b": [0.898, -3.294], "t": 0.15, "out": [0.0, -1.0], "h": 2.71, "kind": "inferred"}, {"a": [4.747, 3.294], "b": [-1.155, 3.294], "t": 0.15, "out": [0.0, 1.0], "h": 2.71, "kind": "inferred"}], "floor": [[-4.747, -3.294], [4.747, -3.294], [4.747, 3.294], [-4.747, 3.294]], "ceil": [{"h": 2.71, "poly": [[-4.8469999999999995, -3.394], [4.8469999999999995, -3.394], [4.8469999999999995, 3.394], [-4.8469999999999995, 3.394]]}], "openings": [{"a": [4.67, -2.924], "b": [4.68, -2.104], "y0": 0.76, "top": 2.65, "h": 2.709, "kind": "window"}, {"a": [4.731, 2.232], "b": [4.168, 2.251], "y0": 0, "top": 1.8, "h": 2.103, "kind": "opening"}, {"a": [-4.731, 1.872], "b": [-4.731, 1.026], "y0": 0, "top": 2.14, "h": 2.709, "kind": "door"}, {"a": [0.044, -1.827], "b": [0.906, -1.812], "y0": 0, "top": 2.2, "h": 2.709, "kind": "opening"}, {"a": [0.984, -2.57], "b": [0.974, -2.015], "y0": 0, "top": 2.33, "h": 2.709, "kind": "door"}], "doors": [], "art": [{"key": "w01", "tag": 1, "pos": [2.825, -3.227], "n": [0.022, 1.0], "h": 1.646, "w": 1.616, "cy": 1.45, "wall": "Wall south", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w02", "tag": 2, "pos": [4.702, -0.26], "n": [-1.0, 0.012], "h": 2.289, "w": 2.365, "cy": 1.495, "wall": "Wall east", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w03", "tag": 3, "pos": [2.928, 2.294], "n": [-0.034, -0.999], "h": 1.401, "w": 1.392, "cy": 1.45, "wall": "Wall north", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w04", "tag": 4, "pos": [0.073, 1.805], "n": [0.038, -0.999], "h": 2.008, "w": 1.972, "cy": 1.45, "wall": "Wall north", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w05", "tag": 5, "pos": [-2.489, 3.266], "n": [0.012, -1.0], "h": 1.3, "w": 1.3, "cy": 1.45, "wall": "Wall north", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w06", "tag": 6, "pos": [-3.564, 3.253], "n": [0.012, -1.0], "h": 1.2, "w": 1.58, "cy": 1.45, "wall": "Wall north", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w07", "tag": 7, "pos": [-4.73, 2.556], "n": [1.0, -0.001], "h": 1.4, "w": 1.378, "cy": 1.45, "wall": "Wall west", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w08", "tag": 8, "pos": [-4.731, 0.127], "n": [1.0, -0.0], "h": 1.239, "w": 1.335, "cy": 1.45, "wall": "Wall west", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w09", "tag": 9, "pos": [-3.703, -1.892], "n": [-0.017, 1.0], "h": 1.578, "w": 1.608, "cy": 1.45, "wall": "Wall south", "kind": "painting", "stand": false, "base": 1.0, "framed": false}, {"key": "w10", "tag": 10, "pos": [-1.71, -1.857], "n": [-0.017, 1.0], "h": 1.467, "w": 1.585, "cy": 1.45, "wall": "Wall south", "kind": "painting", "stand": false, "base": 1.0, "framed": false}], "H": 2.71, "entry": [-0.237, -1.318], "look": [-1.0398999999999998, 0.6065000000000003], "step": [-0.5180149999999999, -0.644425], "floorKind": "concrete", "columns": [], "objects": [], "bb": [-4.747, 4.747, -3.294, 3.294], "scan": "RoomScan_2026-12-05_16-47-24.usdz"};
+window.WORKS=[{"key": "w01", "title": "Work 01", "year": "2026", "medium": "Oil on canvas", "size": "about 162 x 165 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w02", "title": "Work 02", "year": "2026", "medium": "Oil on canvas", "size": "about 237 x 229 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w03", "title": "Work 03", "year": "2026", "medium": "Oil on canvas", "size": "about 139 x 140 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w04", "title": "Work 04", "year": "2026", "medium": "Oil on canvas", "size": "about 197 x 201 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w05", "title": "Work 05", "year": "2026", "medium": "Oil on canvas", "size": "about 130 x 130 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w06", "title": "Work 06", "year": "2026", "medium": "Oil on canvas", "size": "about 158 x 120 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w07", "title": "Work 07", "year": "2026", "medium": "Oil on canvas", "size": "about 138 x 140 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w08", "title": "Work 08", "year": "2026", "medium": "Oil on canvas", "size": "about 134 x 124 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w09", "title": "Work 09", "year": "2026", "medium": "Oil on canvas", "size": "about 161 x 158 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}, {"key": "w10", "title": "Work 10", "year": "2026", "medium": "Oil on canvas", "size": "about 158 x 147 cm (w x h, estimated from the photo)", "conf": "Artist confirmed by the show; title to confirm against the gallery checklist. Title not matched yet", "desc": "", "artist": "Jack Beal"}];
+window.PAL={"w01": ["#5e5a5c", "#2d201f", "#b66b49", "#6b2a1e", "#ada89f"], "w02": ["#9e3e0e", "#ed820d", "#436f67", "#747743", "#b6af9f"], "w03": ["#5f4122", "#9e793a", "#31251d", "#566353", "#b7b8b1"], "w04": ["#cf5108", "#7595be", "#944533", "#4f607f", "#eea56d"], "w05": ["#5e6e55", "#872615", "#9a7306", "#2e3b42", "#ae410c"], "w06": ["#9f3e44", "#5c5669", "#c84511", "#271c18", "#b7b1ad"], "w07": ["#90140c", "#7a939c", "#b09461", "#604229", "#234642"], "w08": ["#7fb9b8", "#5d6059", "#931a15", "#ed4610", "#bc5354"], "w09": ["#666c6c", "#cb3917", "#7f9099", "#a8c0cc", "#52171a"], "w10": ["#721e23", "#6f7173", "#d54a07", "#a9b2ba", "#ac3d41"]};
+window.GALINFO={"gal": "George Adams Gallery", "addr": "38 Walker St", "inq": "https://georgeadamsgallery.com"};
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+
+const S=window.SCENE, PAL=window.PAL, GAL=window.GALINFO.gal, ADDR=window.GALINFO.addr, INQ=window.GALINFO.inq;
+const WK={};window.WORKS.forEach(w=>WK[w.key]=w);
+const ART=S.art.map((a,i)=>Object.assign({},a,WK[a.key],{i,num:String(i+1).padStart(2,'0')}));
+const N=ART.length;
+const $=s=>document.querySelector(s);
+const LS={get(k){try{return localStorage.getItem('gm-table-paintings-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('gm-table-paintings-'+k,v)}catch(e){}}};
+const titleOf=a=>LS.get('t-'+a.key)||a.title;
+const ymOf=a=>LS.get('ym-'+a.key)||(a.year+', '+a.medium);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- plan SVG (shared) ---------- */
+const xs=[],zs=[];(S.floors||[S.floor]).flat().forEach(p=>{xs.push(p[0]);zs.push(p[1])});
+const BB={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+function wallQuad(w){const [ax,az]=w.a,[bx,bz]=w.b;let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);dx/=L;dz/=L;
+ let nx=-dz,nz=dx; if(nx*w.out[0]+nz*w.out[1]<0){nx=-nx;nz=-nz}
+ return [[ax,az],[bx,bz],[bx+nx*w.t,bz+nz*w.t],[ax+nx*w.t,az+nz*w.t]];}
+function planSVG(opt){
+ const f=v=>(+v).toFixed(3),fm=v=>(+v).toFixed(2);
+ const x0=BB.x0-2.2, z0=BB.z0-2.4, W=BB.x1-BB.x0+4.4, H=BB.z1-BB.z0+5.6;
+ const P=q=>q.map(p=>f(p[0])+','+f(p[1])).join(' ');
+ const LW='.014';
+ let s=`<svg viewBox="${f(x0)} ${f(z0)} ${f(W)} ${f(H)}" xmlns="http://www.w3.org/2000/svg" class="plan" font-family="Inter Tight,Helvetica,Arial,sans-serif">`;
+ s+=`<defs><pattern id="hatch" width=".14" height=".14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".14" height=".14" fill="#fff"/><line x1="0" y1="0" x2="0" y2=".14" stroke="#111" stroke-width=".025"/></pattern></defs>`;
+ s+=`<rect x="${f(x0+.15)}" y="${f(z0+.15)}" width="${f(W-.3)}" height="${f(H-.3)}" fill="#fff" stroke="#111" stroke-width=".02"/>`;
+ (S.floors||[S.floor]).forEach(F=>{s+=`<polygon class="pl-floor" points="${P(F)}" style="fill:#fafafa"/>`});
+ (S.spaces||[]).forEach(sp=>{s+=`<text x="${f(sp.c[0])}" y="${f(sp.bb[3]+.55)}" font-size=".3" text-anchor="middle" font-style="italic" font-family="Instrument Serif,Georgia,serif">${sp.name}</text>`});
+ S.walls.forEach(w=>{s+=`<polygon class="${w.kind==='inferred'?'pl-inf':'pl-wall'}" points="${P(wallQuad(w))}"/>`});
+ (S.columns||[]).forEach(c=>{s+=`<rect class="pl-wall" x="${f(c.c[0]-c.w/2)}" y="${f(c.c[1]-c.d/2)}" width="${f(c.w)}" height="${f(c.d)}"/>`});
+ S.openings.forEach(o=>{const [ax,az]=o.a,[bx,bz]=o.b,L=Math.hypot(bx-ax,bz-az);const nx=-(bz-az)/L,nz=(bx-ax)/L,t=.15;
+  if(o.kind==='window'){[0,.5,1].forEach(k=>{s+=`<line x1="${f(ax+nx*t*k*(o.sgn||1))}" y1="${f(az+nz*t*k*(o.sgn||1))}" x2="${f(bx+nx*t*k*(o.sgn||1))}" y2="${f(bz+nz*t*k*(o.sgn||1))}" stroke="#111" stroke-width="${k===.5?'.008':LW}"/>`})}
+  else{[[ax,az],[bx,bz]].forEach(([x,z])=>{s+=`<line x1="${f(x-nx*.12)}" y1="${f(z-nz*.12)}" x2="${f(x+nx*.27)}" y2="${f(z+nz*.27)}" stroke="#111" stroke-width="${LW}"/>`});
+   if(o.kind==='door')s+=`<text x="${f((ax+bx)/2)}" y="${f((az+bz)/2)}" font-size=".14" fill="#666" text-anchor="middle" dy="-.05">${fm(L)}</text>`}});
+ ART.forEach(a=>{const [px,pz]=a.pos,[nx,nz]=a.n;
+  if(a.kind==='pedestal'){s+=`<rect x="${f(px-.25)}" y="${f(pz-.25)}" width=".5" height=".5" fill="#fff" stroke="#111" stroke-width="${LW}"/><line x1="${f(px-.25)}" y1="${f(pz-.25)}" x2="${f(px+.25)}" y2="${f(pz+.25)}" stroke="#111" stroke-width=".008"/><line x1="${f(px+.25)}" y1="${f(pz-.25)}" x2="${f(px-.25)}" y2="${f(pz+.25)}" stroke="#111" stroke-width=".008"/>`;return}
+  const rx=nz,rz=-nx,hw=a.w/2,d=.05;
+  s+=`<polygon class="pl-art" points="${P([[px+rx*hw,pz+rz*hw],[px-rx*hw,pz-rz*hw],[px-rx*hw+nx*d,pz-rz*hw+nz*d],[px+rx*hw+nx*d,pz+rz*hw+nz*d]])}"/>`;});
+ // dimension strings (overall), 45 degree ticks
+ const tick=(x,z)=>`<line x1="${f(x-.09)}" y1="${f(z+.09)}" x2="${f(x+.09)}" y2="${f(z-.09)}" stroke="#111" stroke-width=".02"/>`;
+ {const z=BB.z0-.9;s+=`<line x1="${f(BB.x0-.15)}" y1="${f(z)}" x2="${f(BB.x1+.15)}" y2="${f(z)}" stroke="#111" stroke-width="${LW}"/>`+tick(BB.x0,z)+tick(BB.x1,z)+`<line x1="${f(BB.x0)}" y1="${f(z-.12)}" x2="${f(BB.x0)}" y2="${f(BB.z0-.2)}" stroke="#111" stroke-width=".008"/><line x1="${f(BB.x1)}" y1="${f(z-.12)}" x2="${f(BB.x1)}" y2="${f(BB.z0-.2)}" stroke="#111" stroke-width=".008"/><text x="${f((BB.x0+BB.x1)/2)}" y="${f(z-.1)}" font-size=".26" text-anchor="middle">${fm(BB.x1-BB.x0)} overall (scan extent)</text>`;}
+ {const x=BB.x0-.9;s+=`<line x1="${f(x)}" y1="${f(BB.z0-.15)}" x2="${f(x)}" y2="${f(BB.z1+.15)}" stroke="#111" stroke-width="${LW}"/>`+tick(x,BB.z0)+tick(x,BB.z1)+`<text transform="translate(${f(x-.1)},${f((BB.z0+BB.z1)/2)}) rotate(-90)" font-size=".26" text-anchor="middle">${fm(BB.z1-BB.z0)}</text>`;}
+ ART.forEach(a=>{const [px,pz]=a.pos,[nx,nz]=a.n;const off=a.kind==='pedestal'?0:.5;
+  const cx=px+nx*off, cz=pz+nz*off;
+  s+=`<g class="pl-num" data-i="${a.i}"><circle cx="${f(cx)}" cy="${f(cz)}" r=".23"/><text x="${f(cx)}" y="${f(cz)}" style="font-size:.24px">${a.i+1}</text></g>`;});
+ if(opt&&opt.live) s+=`<g id="${opt.live}"><path d="" fill="rgba(17,17,17,.12)" class="cone"/><circle r=".16" fill="#111" class="me"/></g>`;
+ const sx=BB.x0, sy=BB.z1+1.3;
+ for(let k=0;k<5;k++) s+=`<rect x="${f(sx+k)}" y="${f(sy)}" width="1" height=".12" fill="${k%2?'#fff':'#111'}" stroke="#111" stroke-width=".012"/>`;
+ [0,1,2,3,4,5].forEach(k=>{s+=`<text x="${f(sx+k)}" y="${f(sy+.38)}" font-size=".17" text-anchor="middle">${k}</text>`});
+ s+=`<text x="${f(sx+5.25)}" y="${f(sy+.12)}" font-size=".17">m</text>`;
+ s+=`<text x="${f(BB.x1)}" y="${f(sy+.02)}" font-size=".34" text-anchor="end" font-style="italic" font-family="Instrument Serif,Georgia,serif">${S.spaces?'Floor plans':'Ground floor plan'}</text><text x="${f(BB.x1)}" y="${f(sy+.34)}" font-size=".17" text-anchor="end" fill="#444">${GAL}, ${ADDR}, New York · source: LiDAR scan, December 5, 2026 · metres · hatched walls inferred</text>`;
+ s+='</svg>';return s;
+}
+function bindPlan(el,onClick){
+ el.querySelectorAll('.pl-num').forEach(g=>{const i=+g.dataset.i;
+  g.addEventListener('click',e=>{e.stopPropagation();onClick(i)});
+  g.addEventListener('mouseenter',e=>{showTip(i,e);hilite(i)});
+  g.addEventListener('mousemove',e=>moveTip(e));
+  g.addEventListener('mouseleave',()=>{hideTip();hilite(-1)});});
+}
+const tip=$('#tip');
+function showTip(i,e){const a=ART[i];tip.innerHTML=`<img src="art/${a.key}-t.jpg" alt=""><b>${a.i+1}</b> <i class="it" style="font-size:14px">${esc(titleOf(a))}</i>, ${esc(a.year)}`;tip.style.display='block';moveTip(e)}
+function moveTip(e){tip.style.left=Math.min(innerWidth-160,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-150)+'px'}
+function hideTip(){tip.style.display='none'}
+
+/* ---------- landing ---------- */
+$('#plan-land').innerHTML=planSVG();
+bindPlan($('#plan-land'),i=>{closeInfo();openTour(i)});
+$('#checklist').innerHTML=ART.map(a=>`<li data-i="${a.i}"><span class="n">${a.i+1}</span><img src="art/${a.key}-t.jpg" alt="" loading="lazy"><span><span class="t">${esc(titleOf(a))}</span>, ${esc(a.year)}<br><span class="s">${esc(a.artist)}</span><br><span class="s">${esc(a.medium)}, ${esc(a.size.split(' (')[0])}</span></span></li>`).join('');
+document.querySelectorAll('#checklist li').forEach(li=>li.addEventListener('click',()=>{closeInfo();openTour(+li.dataset.i)}));
+document.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>{closeInfo();if(+b.dataset.enter===1)openTour(1)}));
+function openInfo(sec){stopPlay();$('#info').classList.add('on');const el=sec&&sec!=='about'&&document.getElementById(sec);$('#info').scrollTop=0;if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),0);history.replaceState(null,'','#'+(sec||'about'))}
+function closeInfo(){if(!$('#info').classList.contains('on'))return;$('#info').classList.remove('on');history.replaceState(null,'',location.pathname);$('#c')&&$('#c').focus();needs=true}
+document.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click',()=>openInfo(b.dataset.info)));
+$('#iclose').onclick=closeInfo;
+function hideWelcome(){const w=$('#welcome');if(w&&!w.classList.contains('off')){w.classList.add('off');const h=$('#hint');h.style.opacity=1;setTimeout(()=>{h.style.opacity=0},4500)}}
+
+/* ---------- 3D ---------- */
+const isPhone=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+let renderer,scene,camera,composer,gtao,clock,built=false;
+const artMeshes=[],fixtures=[],ceilings=[],segs=[];
+let yaw=0,pitch=0,mode='walk',cur=-1,panelOn=false,playing=false,playT=null,tween=null,hiliteBox;
+const EYE=1.6, keys={};
+
+function openTour(i){
+ $('#tour').classList.add('on');document.body.style.overflow='hidden';
+ if(!built){build();}
+ resize();
+ if(i>=0){hideWelcome();setTimeout(()=>goTo(i,true),built?50:400)} else if(cur<0) startView();
+ if(i>=0)history.replaceState(null,'','#tour-'+(i+1));
+ $('#c').focus();
+}
+function closeTour(){openInfo('about')}
+
+function texLoad(url,srgb=true){const t=new THREE.TextureLoader().load(url,()=>{needs=true});if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+let needs=true;
+function build(){
+ built=true;
+ const cv=$('#c');
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isPhone,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,isPhone?1.5:2));
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.88;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.shadowMap.enabled=!isPhone;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ scene=new THREE.Scene();scene.background=new THREE.Color('#dedcd7');
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+ scene.environmentIntensity=isPhone?0.55:0.36;
+ if(!isPhone) scene.fog=new THREE.Fog('#dedcd7',12,42);
+ camera=new THREE.PerspectiveCamera(62,1,0.05,200);camera.rotation.order='YXZ';
+ scene.add(new THREE.HemisphereLight('#f8f6f1','#8f806b',isPhone?0.7:0.4));
+
+ // soft ceiling bounce (no shadows) so the room reads as daylit, spots still carry the works
+ (()=>{const r=[];for(let x=BB.x0+3;x<BB.x1;x+=6)r.push([x,S.H-.6,(BB.z0+BB.z1)/2]);return r})().forEach(([x,y,z])=>{const l=new THREE.PointLight('#fff2e2',isPhone?4:2.2,12,1.8);l.position.set(x,y,z);scene.add(l)});
+ // floor
+ const fs=(S.floors||[S.floor]).map(F=>new THREE.Shape(F.map(p=>new THREE.Vector2(p[0],-p[1]))));
+ const fg=new THREE.ShapeGeometry(fs);fg.rotateX(-Math.PI/2);
+ const pos=fg.attributes.position,uv=fg.attributes.uv;for(let k=0;k<pos.count;k++)uv.setXY(k,pos.getX(k)/4,pos.getZ(k)/4);
+ const ct=texLoad('concrete.jpg'),cr=texLoad('concrete-rough.jpg',false);[ct,cr].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});
+ const floor=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:ct,roughnessMap:cr,roughness:1,metalness:0,color:'#ffffff',envMapIntensity:.9}));
+ floor.receiveShadow=true;floor.name='floor';scene.add(floor);
+ // ceilings
+ S.ceil.forEach(c=>{const sh=new THREE.Shape(c.poly.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#e2e0db',roughness:.96}));m.position.y=c.h;m.receiveShadow=true;scene.add(m);ceilings.push(m)});
+ // walls
+ const wm=new THREE.MeshStandardMaterial({color:'#e9e7e2',roughness:.94,metalness:0});
+ const gapM=new THREE.MeshStandardMaterial({color:'#1b1b1b',roughness:.9});
+ const box=(L,h,t,cx,cy,cz,ang,mat,cast=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(L,h,t),mat);m.position.set(cx,cy,cz);m.rotation.y=ang;m.castShadow=cast&&!isPhone;m.receiveShadow=true;scene.add(m);return m};
+ S.walls.forEach(w=>{const [ax,az]=w.a,[bx,bz]=w.b;let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);dx/=L;dz/=L;
+  let nx=-dz,nz=dx;if(nx*w.out[0]+nz*w.out[1]<0){nx=-nx;nz=-nz}
+  const ang=-Math.atan2(dz,dx), mx=(ax+bx)/2, mz=(az+bz)/2;
+  const east=true;
+  box(L+0.02,w.h,w.t,mx+nx*w.t/2,w.h/2,mz+nz*w.t/2,ang,wm,!east);
+  // shadow gap at floor on room face
+  if(w.t>0.1) box(L,0.02,0.012,mx-nx*0.004,0.01,mz-nz*0.004,ang,gapM,false);
+  segs.push({ax:ax+nx*w.t/2,az:az+nz*w.t/2,bx:bx+nx*w.t/2,bz:bz+nz*w.t/2,r:w.t/2});
+ });
+ S.openings.forEach((o,oi)=>{const [ax,az]=o.a,[bx,bz]=o.b,L=Math.hypot(bx-ax,bz-az),mx=(ax+bx)/2,mz=(az+bz)/2;
+  let nx=-(bz-az)/L,nz=(bx-ax)/L;if(nx*mx+nz*mz<0){nx=-nx;nz=-nz} // outward
+  const ang=-Math.atan2(bz-az,bx-ax),t=.15,ox=mx+nx*t/2,oz=mz+nz*t/2,wh=o.h||S.H;
+  if(wh-o.top>.02) box(L+.02,wh-o.top,t,ox,o.top+(wh-o.top)/2,oz,ang,wm,false);
+  if(o.kind==='window'){
+   if(o.y0>.02) box(L+.02,o.y0,t,ox,o.y0/2,oz,ang,wm,false);
+   const pane=new THREE.Mesh(new THREE.PlaneGeometry(L,o.top-o.y0),new THREE.MeshBasicMaterial({color:'#f2f6ff',fog:false,side:THREE.DoubleSide}));pane.position.set(mx+nx*.1,(o.y0+o.top)/2,mz+nz*.1);pane.rotation.y=ang;scene.add(pane);
+   const mull=new THREE.MeshStandardMaterial({color:'#2a2d33',metalness:.6,roughness:.4});
+   box(L,.05,.06,mx+nx*.09,(o.y0+o.top)/2,mz+nz*.09,ang,mull,false);
+   segs.push({ax,az,bx,bz,r:.1});
+   if(!isPhone&&!S._dl){S._dl=1;const dl=new THREE.DirectionalLight('#eef4ff',.65);dl.position.set(mx+nx*8,7,mz+nz*8);dl.target.position.set(mx-nx*4,0,mz-nz*4);
+    dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=-9;sc.right=9;sc.top=9;sc.bottom=-9;sc.near=.5;sc.far=30;
+    dl.shadow.bias=-.0005;dl.shadow.normalBias=.02;dl.shadow.radius=6;scene.add(dl,dl.target);}
+  } else if(o.kind==='door'&&false){}
+ });
+ (S.columns||[]).forEach(c=>{box(c.w,S.H,c.d,c.c[0],S.H/2,c.c[1],0,wm,!isPhone);const hw=c.w/2,hd=c.d/2,[x,z]=c.c;
+  [[x-hw,z-hd,x+hw,z-hd],[x+hw,z-hd,x+hw,z+hd],[x+hw,z+hd,x-hw,z+hd],[x-hw,z+hd,x-hw,z-hd]].forEach(([ax,az,bx,bz])=>segs.push({ax,az,bx,bz,r:.02}));
+  box(c.w+.004,.02,c.d+.004,x,.01,z,0,gapM,false);});
+ // door (closed) on corridor wall, room face
+ S.doors.forEach(d=>{const [cx,cz]=d.c;const dm=new THREE.MeshStandardMaterial({color:'#ecebe7',roughness:.7});
+  box(d.w,d.h,.04,cx,d.h/2,cz+.02,0,dm,false);
+  const fr=new THREE.MeshStandardMaterial({color:'#d8d7d2',roughness:.6});
+  box(.03,d.h+.03,.05,cx-d.w/2-.015,d.h/2,cz+.025,0,fr,false);box(.03,d.h+.03,.05,cx+d.w/2+.015,d.h/2,cz+.025,0,fr,false);box(d.w+.06,.03,.05,cx,d.h+.015,cz+.025,0,fr,false);
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.14,12),new THREE.MeshStandardMaterial({color:'#bbb',metalness:.9,roughness:.3}));hd.rotation.z=Math.PI/2;hd.position.set(cx+d.w/2-.09,1.02,cz+.07);scene.add(hd);});
+
+ // artworks
+ const frameW=new THREE.MeshStandardMaterial({color:'#f7f7f5',roughness:.55});
+ const sideM=new THREE.MeshStandardMaterial({color:'#e9e7e1',roughness:.8});
+ const revM=new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.9});
+ const silver=new THREE.MeshStandardMaterial({color:'#c9cbcd',metalness:.95,roughness:.28});
+ const brushed=new THREE.MeshStandardMaterial({color:'#b9bbbd',metalness:.9,roughness:.45});
+ const lens=new THREE.MeshBasicMaterial({color:'#fff3da'});
+ const railM=new THREE.MeshStandardMaterial({color:'#d9dadb',metalness:.85,roughness:.35});
+ ART.forEach(a=>{
+  const [px,pz]=a.pos,[nx,nz]=a.n,rx=nz,rz=-nx,ang=Math.atan2(nx,nz);
+  const paper=!!a.framed;
+  if(a.kind==='pedestal'){const B=a.stand?a.base:1.0;
+   if(!a.stand){const pl=new THREE.Mesh(new THREE.BoxGeometry(.5,1.0,.5),new THREE.MeshStandardMaterial({color:'#f4f3ef',roughness:.8}));pl.position.set(px,.5,pz);pl.castShadow=pl.receiveShadow=!isPhone;scene.add(pl);}
+   if(!a.stand||B<.5)segs.push({ax:px-.25,az:pz,bx:px+.25,bz:pz,r:Math.max(.3,a.w/2)});
+   const ob=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,a.stand?.05:Math.min(a.w,.35)),new THREE.MeshStandardMaterial({map:texLoad('art/'+a.key+'.jpg'),roughness:.7}));
+   ob.position.set(px,B+a.h/2,pz);ob.castShadow=!isPhone;scene.add(ob);a.face=ob;a.face.userData.i=a.i;artMeshes.push(ob);a.depth=.2;a.cy=B+a.h/2;
+   const L=new THREE.Vector3(px+1.2,Math.min(S.H,4.6)-.32,pz+1.2),T=new THREE.Vector3(px,a.cy,pz),dist=L.distanceTo(T);
+   const sp=new THREE.SpotLight('#fff4e2',42*Math.pow(dist/2.6,2),0,.4,.55,2);sp.position.copy(L);sp.target.position.copy(T);scene.add(sp,sp.target);a.light=sp;a.baseI=sp.intensity;
+   return;}
+  const g=new THREE.Group();g.position.set(px,a.cy,pz);g.rotation.y=ang;scene.add(g);
+  const D=paper?0.051:0.04;
+  // reveal (dark gap behind the work)
+  const rv=new THREE.Mesh(new THREE.BoxGeometry(a.w-.02,a.h-.02,.012),revM);rv.position.z=.006;g.add(rv);
+  if(paper){
+   const fr=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,D),frameW);fr.position.z=.012+D/2;fr.castShadow=fr.receiveShadow=!isPhone;g.add(fr);
+   const pp=new THREE.Mesh(new THREE.PlaneGeometry(a.w-.06,a.h-.06),new THREE.MeshStandardMaterial({map:texLoad('art/'+a.key+'.jpg'),roughness:.85}));
+   pp.position.z=.012+D+.001;g.add(pp);a.face=pp;
+   const gl=new THREE.Mesh(new THREE.PlaneGeometry(a.w-.03,a.h-.03),new THREE.MeshPhysicalMaterial({color:'#fff',transparent:true,opacity:.03,roughness:.05,metalness:0}));gl.position.z=.012+D+.003;g.add(gl);
+  }else{
+   const cv=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,D),sideM);cv.position.z=.012+D/2;cv.castShadow=cv.receiveShadow=!isPhone;g.add(cv);
+   const fc=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.h),new THREE.MeshStandardMaterial({map:texLoad('art/'+a.key+'.jpg'),roughness:.78}));fc.position.z=.012+D+.0006;g.add(fc);a.face=fc;
+  }
+  a.face.userData.i=a.i;artMeshes.push(a.face);
+  a.depth=.012+D;
+  // wall label
+  const lc=document.createElement('canvas');lc.width=512;lc.height=300;const x=lc.getContext('2d');
+  x.fillStyle='#fbfbf9';x.fillRect(0,0,512,300);x.fillStyle='#111';
+  x.font='500 34px Inter Tight, Helvetica, Arial';x.fillText(a.artist.slice(0,30),28,62);
+  x.font='italic 40px Instrument Serif, Georgia, serif';x.fillText(a.title.slice(0,26)+', '+a.year.split(' ')[0],28,118);
+  x.font='26px Inter Tight, Helvetica, Arial';x.fillStyle='#333';x.fillText(a.medium,28,170);x.fillText(a.size.split(' (')[0],28,210);
+  x.fillStyle='#888';x.font='22px Inter Tight, Helvetica, Arial';x.fillText(String(a.i+1).padStart(2,'0'),28,262);
+  const lt=new THREE.CanvasTexture(lc);lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
+  const lab=new THREE.Mesh(new THREE.PlaneGeometry(.17,.1),new THREE.MeshStandardMaterial({map:lt,roughness:.9}));
+  const lo=a.w/2+(a.w<.4?.12:.25);
+  lab.position.set(px+rx*lo+nx*.004,1.42,pz+rz*lo+nz*.004);lab.rotation.y=ang;
+  scene.add(lab);
+  // spotlight from track
+  const ch=Math.min(S.H,4.6);const many=N>18;if(many&&a.i%2===1){a.light=null;}
+  const off=ch<4?1.35:1.75;
+  const L=new THREE.Vector3(px+nx*off,ch-.32,pz+nz*off);const T=new THREE.Vector3(px+nx*.03,a.cy,pz+nz*.03);
+  const dist=L.distanceTo(T);
+  const sp=new THREE.SpotLight('#fff4e2',40*Math.pow(dist/2.6,2)*(many?1.4:1),0,Math.min(1.0,Math.atan((Math.max(a.w,a.h)*(many?1.6:.7)+.35)/dist)),.75,2);
+  sp.position.copy(L);sp.target.position.copy(T);
+  if(!isPhone&&a.w>.3&&(window.SHN=(window.SHN||0)+1)<=10){sp.castShadow=true;sp.shadow.mapSize.set(2048,2048);sp.shadow.bias=-.0003;sp.shadow.normalBias=.01;sp.shadow.radius=3;sp.shadow.camera.near=.3;sp.shadow.camera.far=12}
+  if(many&&a.i%2===1){}else{scene.add(sp,sp.target);a.light=sp;a.baseI=sp.intensity;}
+  // fixture
+  const fx=new THREE.Group();scene.add(fx);fixtures.push(fx);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(1.3,.035,.035),railM);rail.position.set(px+nx*off,ch-.02,pz+nz*off);rail.rotation.y=ang;fx.add(rail);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.2,8),silver);stem.position.set(L.x,ch-.14,L.z);fx.add(stem);
+  const adp=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,.05),brushed);adp.position.set(L.x,ch-.05,L.z);fx.add(adp);
+  const head=new THREE.Group();head.position.copy(L);head.lookAt(T);fx.add(head);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.17,20),silver);body.rotation.x=Math.PI/2;head.add(body);
+  const yoke=new THREE.Mesh(new THREE.TorusGeometry(.06,.006,6,16,Math.PI),brushed);yoke.rotation.z=Math.PI/2;head.add(yoke);
+  const ln=new THREE.Mesh(new THREE.CircleGeometry(.04,20),lens);ln.position.z=.086;head.add(ln);
+ });
+ // hilite outline
+ hiliteBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:'#111'}));hiliteBox.visible=false;scene.add(hiliteBox);
+
+ // post
+ if(!isPhone){
+  composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+  gtao=new GTAOPass(scene,camera,innerWidth,innerHeight);
+  gtao.updateGtaoMaterial({radius:.4,distanceExponent:1.6,thickness:1.2,scale:1.2,samples:16});
+  gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
+  composer.addPass(gtao);composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null},strength:{value:.16}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform sampler2D tDiffuse;uniform float strength;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 d=vUv-.5;c.rgb*=1.-strength*smoothstep(.35,1.,dot(d,d)*2.);gl_FragColor=c;}'}));
+ }
+ clock=new THREE.Clock();
+ renderer.shadowMap.needsUpdate=true;
+ startView();
+ setTimeout(()=>{$('#loading').style.display='none'},300);
+ bindInput();buildUI();
+ renderer.setAnimationLoop(loop);
+}
+const ENTRY={x:S.entry[0],z:S.entry[1]},ENTRY_LOOK={x:S.look[0],z:S.look[1]};
+function startView(){camera.position.set(ENTRY.x,EYE,ENTRY.z);const dx=ENTRY_LOOK.x-ENTRY.x,dz=ENTRY_LOOK.z-ENTRY.z;yaw=Math.atan2(-dx,-dz);pitch=-0.03;cur=-1;updateCur();needs=true}
+function stepInside(){hideWelcome();const tx=S.step[0],tz=S.step[1];const dx=S.look[0]-tx,dz=S.look[1]-tz;flyTo(tx,tz,EYE,Math.atan2(-dx,-dz),-0.02,2.2)}
+
+/* ---------- collision ---------- */
+function inFloor(x,z){return (S.floors||[S.floor]).some(p=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,zi]=p[i],[xj,zj]=p[j];if(((zi>z)!=(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c})}
+function segDist(px,pz,s){const dx=s.bx-s.ax,dz=s.bz-s.az,l2=dx*dx+dz*dz;let t=((px-s.ax)*dx+(pz-s.az)*dz)/l2;t=Math.max(0,Math.min(1,t));const qx=s.ax+dx*t,qz=s.az+dz*t;return [Math.hypot(px-qx,pz-qz),qx,qz]}
+function free(x,z,r=.3){if(!inFloor(x,z))return false;for(const s of segs){if(segDist(x,z,s)[0]<s.r+r)return false}return true}
+function tryMove(dx,dz){const p=camera.position;if(free(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz}else if(free(p.x+dx,p.z)){p.x+=dx}else if(free(p.x,p.z+dz)){p.z+=dz}}
+function clearLine(x0,z0,x1,z1){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.1);for(let k=1;k<=n;k++){const t=k/n;if(!free(x0+(x1-x0)*t,z0+(z1-z0)*t,.2))return false}return true}
+
+/* ---------- navigation ---------- */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function flyTo(x,z,y,yw,pt,dur=1.2,done){
+ if(mode==='top')setTop(false);
+ let dy=yw-yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+ tween={t0:performance.now(),t:0,dur,f:{x:camera.position.x,z:camera.position.z,y:camera.position.y,yaw,pitch},to:{x,z,y,yaw:yaw+dy,pitch:pt},done};
+}
+function viewSpot(a){
+ const vf=THREE.MathUtils.degToRad(camera.fov), hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+ let d=Math.max(a.h/(2*Math.tan(vf/2)),a.w/(2*Math.tan(hf/2)))*1.35+.15;d=Math.max(1.3,Math.min(d,6.5));
+ const [px,pz]=a.pos,[nx,nz]=a.n;
+ while(d>.9&&!(free(px+nx*d,pz+nz*d)&&clearLine(px+nx*.5,pz+nz*.5,px+nx*d,pz+nz*d)))d-=.1;
+ return d;
+}
+function goTo(i,instant){
+ i=(i+N)%N;cur=i;const a=ART[i];const d=viewSpot(a);a.vd=d;
+ const [px,pz]=a.pos,[nx,nz]=a.n;const x=px+nx*d,z=pz+nz*d;
+ const vx=px-x,vz=pz-z,vy=a.cy-EYE;const yw=Math.atan2(-vx,-vz),pt=Math.atan2(vy,Math.hypot(vx,vz));
+ flyTo(x,z,EYE,yw,pt,instant?0.9:1.4);
+ updateCur();if(panelOn)fillPanel();
+}
+function walkTo(x,z){const p=camera.position;const dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);if(L<.2)return;
+ // stop short of walls
+ let t=1;while(t>0&&!free(p.x+dx*t,p.z+dz*t))t-=.05;if(t<=0)return;
+ flyTo(p.x+dx*t,p.z+dz*t,EYE,yaw,pitch,Math.min(2.2,.5+L*.18));}
+
+/* ---------- top view ---------- */
+function setTop(on){
+ mode=on?'top':'walk';$('#btop').classList.toggle('on',on);
+ ceilings.forEach(c=>c.visible=!on);fixtures.forEach(f=>f.visible=!on);
+ if(on){
+  stopPlay();tween=null;
+  const w=BB.x1-BB.x0+2,h=BB.z1-BB.z0+2;const vf=THREE.MathUtils.degToRad(camera.fov);
+  const H=Math.max(h/(2*Math.tan(vf/2)),w/(2*Math.tan(vf/2)*camera.aspect))*1.32;
+  camera.userData.walk={x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch};
+  camera.position.set((BB.x0+BB.x1)/2,H,(BB.z0+BB.z1)/2);yaw=0;pitch=-Math.PI/2;scene.fog=null;
+ }else{
+  const w=camera.userData.walk;if(w&&camera.position.y>6){camera.position.set(w.x,w.y,w.z);yaw=w.yaw;pitch=w.pitch}
+  if(!isPhone)scene.fog=new THREE.Fog('#dedcd7',12,42);
+ }
+ needs=true;
+}
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(e){const r=$('#c').getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);return ray}
+function bindInput(){
+ const cv=$('#c');let down=null,moved=0,lastHover=-1;
+ cv.addEventListener('pointerdown',e=>{hideWelcome();down={x:e.clientX,y:e.clientY,yaw,pitch};moved=0;cv.setPointerCapture(e.pointerId)});
+ $('#wstep').onclick=stepInside;
+ cv.addEventListener('pointermove',e=>{
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+   if(mode==='walk'&&moved>4){tween=null;yaw=down.yaw+dx*.0042;pitch=Math.max(-1.2,Math.min(1.2,down.pitch+dy*.0042));needs=true;stopPlay()}}
+  else if(!isPhone){const r=pick(e);const h=r.intersectObjects(artMeshes)[0];const i=h?h.object.userData.i:-1;
+   if(i!==lastHover){lastHover=i;cv.style.cursor=i>=0?'pointer':'default';markPlan(i)}}
+ });
+ cv.addEventListener('pointerup',e=>{if(!down)return;const m=moved;down=null;if(m>6)return;
+  const r=pick(e);const h=r.intersectObjects(artMeshes)[0];
+  if(h&&mode==='walk'){stopPlay();goTo(h.object.userData.i);return}
+  const f=r.intersectObject(scene.getObjectByName('floor'))[0];
+  if(f){if(mode==='top'){if(free(f.point.x,f.point.z)){setTop(false);camera.position.set(f.point.x,EYE,f.point.z);pitch=-.02;needs=true}}
+   else{stopPlay();walkTo(f.point.x,f.point.z)}}
+  else if(h&&mode==='top'){goTo(h.object.userData.i)}
+ });
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(mode!=='walk')return;camera.fov=Math.max(28,Math.min(75,camera.fov+e.deltaY*.03));camera.updateProjectionMatrix();needs=true},{passive:false});
+ addEventListener('keydown',e=>{if($('#info').classList.contains('on')){if(e.key==='Escape')closeInfo();return}if(!/^(shift|meta|control|alt|tab)$/i.test(e.key))hideWelcome();if(e.target.isContentEditable||/TEXTAREA|INPUT/.test(e.target.tagName))return;
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===','){stopPlay();goTo(cur<0?0:cur-1)}if(e.key==='.'){stopPlay();goTo(cur+1)}
+  if(e.key==='Escape'){if(panelOn)togglePanel(false);else if($('#sheet').classList.contains('big'))enlarge(false);else if($('#sheet').classList.contains('on'))$('#sheet').classList.remove('on');else if(mode==='top')setTop(false);}
+  if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();});
+ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+ addEventListener('resize',resize);
+}
+function resize(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;applyOffset();
+ if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h)}needs=true}
+function applyOffset(){const w=innerWidth,h=innerHeight;
+ if(panelOn&&w>760){camera.setViewOffset(w,h,-190,0,w,h)}else if(panelOn){camera.setViewOffset(w,h,0,-h*.32,w,h)}else camera.clearViewOffset();camera.updateProjectionMatrix();}
+
+/* ---------- loop ---------- */
+function loop(){
+ const dt=Math.min(.05,clock.getDelta());
+ if(tween){tween.t=(performance.now()-tween.t0)/1000/tween.dur;const k=ease(Math.min(1,tween.t)),f=tween.f,t=tween.to;
+  camera.position.set(f.x+(t.x-f.x)*k,f.y+(t.y-f.y)*k,f.z+(t.z-f.z)*k);yaw=f.yaw+(t.yaw-f.yaw)*k;pitch=f.pitch+(t.pitch-f.pitch)*k;
+  if(tween.t>=1){const d=tween.done;tween=null;d&&d()}needs=true}
+ if(mode==='walk'){let f=0,s=0,tr=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)tr+=1;if(keys.arrowright)tr-=1;if(keys.q)tr+=1;if(keys.e)tr-=1;
+  if(f||s||tr){tween=null;stopPlay();yaw+=tr*dt*1.6;const sp=2.2*dt;const sx=-Math.sin(yaw),sz=-Math.cos(yaw);tryMove((sx*f+Math.cos(yaw)*s)*sp,(sz*f-Math.sin(yaw)*s)*sp);needs=true}}
+ camera.rotation.set(pitch,yaw,0);
+ if(needs){
+  if(mode==='walk'&&composer)composer.render();else renderer.render(scene,camera);
+  updateLive();needs=!!tween;
+ }
+}
+
+/* ---------- UI ---------- */
+function buildUI(){
+ $('#dots').innerHTML=ART.map(a=>`<i data-i="${a.i}" title="${a.i+1}"></i>`).join('');
+ document.querySelectorAll('#dots i').forEach(d=>d.onclick=()=>{stopPlay();goTo(+d.dataset.i)});
+ $('#prev').onclick=()=>{stopPlay();goTo(cur<0?N-1:cur-1)};$('#next').onclick=()=>{stopPlay();goTo(cur+1)};
+ $('#play').onclick=()=>playing?stopPlay():startPlay();
+ $('#blabel').onclick=()=>togglePanel(!panelOn);
+ $('#btop').onclick=()=>setTop(mode!=='top');
+ $('#bplan').onclick=()=>{$('#sheet').classList.toggle('on');$('#bplan').classList.toggle('on',$('#sheet').classList.contains('on'));needs=true};
+ $('#sclose').onclick=()=>{$('#sheet').classList.remove('on','big');$('#bplan').classList.remove('on')};
+ $('#senl').onclick=()=>enlarge(!$('#sheet').classList.contains('big'));
+ $('#plan-tour').innerHTML=planSVG({live:'live'});
+ bindPlan($('#plan-tour'),i=>{enlarge(false);stopPlay();goTo(i)});
+ {const sv=()=>$('#plan-tour svg');$('#plan-tour').addEventListener('click',e=>{if(e.target.closest('.pl-num'))return;const s=sv();if(!s)return;
+  const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
+  if(!free(q.x,q.y,.25))return;stopPlay();if($('#sheet').classList.contains('big'))enlarge(false);hideWelcome();cur=-1;updateCur();const p=camera.position,L=Math.hypot(q.x-p.x,q.y-p.y);
+  flyTo(q.x,q.y,EYE,mode==='top'?(camera.userData.walk?camera.userData.walk.yaw:yaw):yaw,-0.02,Math.min(2.2,.6+L*.15));needs=true});}
+ updateCur();
+}
+function enlarge(on){$('#sheet').classList.add('on');$('#sheet').classList.toggle('big',on);$('#senl').textContent=on?'Smaller':'Enlarge';needs=true}
+function updateCur(){
+ if(!$('#cur'))return;
+ document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===cur));
+ $('#cur').innerHTML=cur<0?'<span class="num">00 / '+N+'</span>Entrance':`<span class="num">${ART[cur].num} / ${N}</span><span class="it">${esc(titleOf(ART[cur]))}</span>`;
+ if(cur>=0)history.replaceState(null,'','#tour-'+(cur+1));
+}
+function startPlay(){playing=true;$('#play').textContent='Pause';$('#play').classList.add('on');const step=()=>{if(!playing)return;goTo(cur+1);playT=setTimeout(step,7000)};step()}
+function stopPlay(){if(!playing)return;playing=false;clearTimeout(playT);$('#play').textContent='Play';$('#play').classList.remove('on')}
+function togglePanel(on){if(document.documentElement.classList.contains('preview'))return;if(on!==false)hideWelcome();panelOn=on;if(on){if(cur<0)goTo(0);fillPanel()}$('#panel').classList.toggle('on',on);$('#blabel').classList.toggle('on',on);applyOffset();needs=true}
+function fillPanel(){
+ const a=ART[cur<0?0:cur];const pal=(PAL[a.key]||[]).map(c=>`<span style="background:${c}" title="${c}"></span>`).join('');
+ $('#panel').innerHTML=`<button class="x" aria-label="Close">&times;</button>
+ <div class="tl" style="color:#777">${a.num} / ${N}</div>
+ <img src="art/${a.key}.jpg" alt="${esc(a.title)}">
+ <div class="a">${esc(a.artist)}</div>
+ <div class="t" contenteditable="true" spellcheck="false">${esc(titleOf(a))}</div>
+ <div class="ym" contenteditable="true" spellcheck="false">${esc(ymOf(a))}</div>
+ <p class="d">${esc(a.desc||"")}</p>
+ <dl><dt>Size</dt><dd>${esc(a.size)}</dd><dt>Match</dt><dd>${esc(a.conf)}</dd><dt>Wall</dt><dd>${esc(a.wall)}</dd><dt>Viewing distance</dt><dd>${(a.vd||viewSpot(a)).toFixed(1)} m</dd><dt>Centre height</dt><dd>${a.cy.toFixed(2)} m</dd></dl>
+ <div class="pal">${pal}</div><div style="font-size:11px;color:#888">Palette from the photo</div>
+ <textarea placeholder="Notes (saved in this browser)">${esc(LS.get('n-'+a.key)||'')}</textarea>
+ <div class="lnk"><button data-a="view">View</button><button data-a="plan">On plan</button><button data-a="copy">Copy</button><a href="https://georgeadamsgallery.com" target="_blank" rel="noopener">Inquire ↗</a></div>
+ <p class="src">Size estimated from the installation photo. Title, year and medium are editable here; edits stay in this browser.</p>`;
+ const P=$('#panel');P.querySelector('.x').onclick=()=>togglePanel(false);
+ P.querySelector('.t').oninput=e=>{LS.set('t-'+a.key,e.target.textContent.trim());updateCur()};
+ P.querySelector('.ym').oninput=e=>LS.set('ym-'+a.key,e.target.textContent.trim());
+ P.querySelector('textarea').oninput=e=>LS.set('n-'+a.key,e.target.value);
+ P.querySelector('[data-a=view]').onclick=()=>goTo(a.i);
+ P.querySelector('[data-a=plan]').onclick=()=>{enlarge(true);markPlan(a.i)};
+ P.querySelector('[data-a=copy]').onclick=e=>{const t=`${a.artist}, ${titleOf(a)}, ${ymOf(a)}, ${a.size}`;try{navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){e.target.textContent=t}};
+}
+function markPlan(i){document.querySelectorAll('.pl-num').forEach(g=>g.classList.toggle('on',+g.dataset.i===i))}
+function hilite(i){if(!hiliteBox)return;if(i<0){hiliteBox.visible=false;needs=true;return}const a=ART[i];
+ hiliteBox.visible=true;hiliteBox.scale.set(a.w+.14,a.h+.14,1);hiliteBox.position.set(a.pos[0]+a.n[0]*(a.depth+.01),a.cy,a.pos[1]+a.n[1]*(a.depth+.01));hiliteBox.rotation.set(0,Math.atan2(a.n[0],a.n[1]),0);needs=true}
+function updateLive(){const g=document.getElementById('live');if(!g)return;const p=camera.position;
+ g.querySelector('.me').setAttribute('cx',p.x);g.querySelector('.me').setAttribute('cy',p.z);
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw),hf=.55,L=3.2;const l=[p.x+(fx*Math.cos(hf)-fz*Math.sin(hf))*L,p.z+(fz*Math.cos(hf)+fx*Math.sin(hf))*L],r=[p.x+(fx*Math.cos(-hf)-fz*Math.sin(-hf))*L,p.z+(fz*Math.cos(-hf)+fx*Math.sin(-hf))*L];
+ g.querySelector('.cone').setAttribute('d',mode==='top'?'':`M ${p.x} ${p.z} L ${l[0]} ${l[1]} L ${r[0]} ${r[1]} Z`);}
+
+// deep link
+{const h=location.hash.slice(1),m=h.match(/^tour-(\d+)$/);openTour(m?(+m[1]-1):-1);if(['about','artist','works','visit'].includes(h))openInfo(h);}
+</script>
+</body>
+</html>
